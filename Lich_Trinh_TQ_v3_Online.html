@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=yes">
+<title>Lộ trình Trung Quốc 16 ngày · v3 · 31/7–15/8/2026</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;800&family=Inter:wght@400;500;600;700&display=swap');
+:root{--paper:#F6F1E4;--paper-dim:#EDE6D3;--ink:#1C1A17;--ink-soft:#5A5448;--seal:#A8331F;--seal-dark:#7E2516;--line:#D8CFB8;--gold:#B08D3E;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;padding-bottom:56px;-webkit-text-size-adjust:100%;}
+cn{color:var(--gold);font-weight:600;}
+.hero{padding:22px 18px 18px;background:var(--ink);color:var(--paper);position:relative;overflow:hidden;}
+.hero::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border:5px solid var(--seal);border-radius:50%;opacity:.3;}
+.hero h1{font-family:'Noto Serif SC',serif;font-weight:800;font-size:22px;margin:0 0 4px;}
+.hero p{font-size:12px;color:#D8CFB8;letter-spacing:.4px;}
+.hero .stamp{position:absolute;right:16px;bottom:12px;width:50px;height:50px;border:2px solid var(--seal);border-radius:50%;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);opacity:.8;}
+.hero .stamp span{font-family:'Noto Serif SC',serif;color:var(--seal);font-size:10px;font-weight:800;text-align:center;line-height:1.1;}
+nav.tabs{position:sticky;top:0;z-index:100;background:var(--paper);border-bottom:2px solid var(--line);display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 6px;box-shadow:0 2px 10px rgba(0,0,0,.07);}
+nav.tabs::-webkit-scrollbar{display:none;}
+nav.tabs button{flex:0 0 auto;background:none;border:none;padding:12px 13px;font-family:'Inter';font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;}
+nav.tabs button.active{color:var(--seal);border-bottom-color:var(--seal);}
+nav.tabs button.emg{color:var(--seal-dark);}
+main{max-width:1280px;margin:0 auto;}
+section{display:none;}
+section.active{display:block;}
+.map-group-tabs{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:6px;padding:10px 12px;background:var(--paper-dim);border-bottom:1px solid var(--line);}
+.map-group-tabs::-webkit-scrollbar{display:none;}
+.mgbtn{flex:0 0 auto;background:white;border:1.5px solid var(--line);border-radius:10px;padding:7px 13px;font-size:11.5px;font-weight:600;cursor:pointer;text-align:center;line-height:1.3;color:var(--ink-soft);}
+.mgbtn small{display:block;font-size:10px;font-weight:400;color:var(--ink-soft);margin-top:1px;}
+.mgbtn.active{background:var(--seal);border-color:var(--seal);color:white;}
+.mgbtn.active small{color:rgba(255,255,255,.8);}
+.map-body{display:flex;height:calc(100vh - 170px);min-height:440px;}
+#leaflet-map{flex:0 0 46%;min-height:440px;z-index:1;}
+.map-sidebar{flex:0 0 27%;overflow-y:auto;background:white;border-left:1px solid var(--line);-webkit-overflow-scrolling:touch;}
+.photo-panel{flex:1;overflow-y:auto;background:var(--paper);border-left:1px solid var(--line);-webkit-overflow-scrolling:touch;}
+.sidebar-head{padding:11px 13px 6px;border-bottom:1px solid var(--line);position:sticky;top:0;background:white;z-index:2;}
+.sidebar-head h3{font-family:'Noto Serif SC',serif;font-size:15px;margin:0 0 1px;}
+.sidebar-head small{font-size:11px;color:var(--ink-soft);}
+.hotel-strip{background:linear-gradient(90deg,#FDF0D8,#F6EAD0);border:1px solid var(--gold);border-radius:9px;margin:10px 12px 4px;padding:9px 11px;cursor:pointer;}
+.hotel-strip .hs-tag{display:inline-block;background:var(--gold);color:white;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:20px;margin-bottom:4px;}
+.hotel-strip .hs-name{font-weight:700;font-size:12.5px;line-height:1.3;}
+.hotel-strip .hs-cn{font-family:'Noto Serif SC',serif;font-size:11.5px;color:var(--seal-dark);margin:1px 0 3px;}
+.hotel-strip .hs-note{font-size:11px;color:var(--ink-soft);line-height:1.4;}
+.hotel-strip .hs-tel{font-size:11px;color:var(--seal-dark);font-weight:700;margin-top:3px;display:inline-block;text-decoration:none;}
+.sec-label{font-size:10px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.5px;padding:10px 13px 2px;}
+.loc-card{display:flex;gap:9px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;}
+.loc-card:active{background:#FBF8F2;}
+.loc-card.active{background:#FEF2EE;border-left:3px solid var(--seal);}
+.loc-num{width:26px;height:26px;border-radius:50%;background:var(--seal);color:white;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:2px;}
+.loc-info{flex:1;min-width:0;}
+.loc-name{font-weight:600;font-size:13px;margin-bottom:1px;}
+.loc-cn{font-family:'Noto Serif SC',serif;font-size:12.5px;color:var(--gold);margin-bottom:2px;}
+.loc-note{font-size:11.5px;color:var(--ink-soft);line-height:1.4;}
+.loc-rating{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;color:var(--seal-dark);}
+.cpin{width:28px;height:28px;border-radius:50%;border:2px solid white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:white;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;}
+.cpin.active{width:34px;height:34px;font-size:13px;}
+.cpin.hotel{background:var(--gold)!important;border-radius:6px;}
+.pp-head{padding:10px 12px 7px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:2;}
+.pp-name{font-weight:700;font-size:13px;margin-bottom:1px;}
+.pp-cn{font-family:'Noto Serif SC',serif;color:var(--gold);font-size:13px;margin-bottom:2px;}
+.pp-rating{font-size:12px;color:var(--seal-dark);font-weight:600;}
+.pp-note{font-size:11.5px;color:var(--ink-soft);line-height:1.4;margin-top:3px;}
+.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;}
+.photo-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px;cursor:pointer;background:var(--line);}
+.pp-empty,.pp-loading{padding:20px 14px;font-size:12px;color:var(--ink-soft);text-align:center;}
+.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9999;align-items:center;justify-content:center;}
+.lightbox.open{display:flex;}
+.lightbox img{max-width:92vw;max-height:88vh;object-fit:contain;border-radius:8px;}
+.lightbox .lb-close{position:absolute;top:14px;right:20px;color:white;font-size:34px;cursor:pointer;line-height:1;}
+.lightbox .lb-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.15);border:none;color:white;font-size:24px;padding:14px 18px;cursor:pointer;border-radius:6px;}
+.lightbox .lb-prev{left:12px;}.lightbox .lb-next{right:12px;}
+.sec-inner{padding:14px 14px 8px;}
+.cluster-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.cluster-head .badge{width:34px;height:34px;border-radius:50%;border:2px solid var(--seal);display:flex;align-items:center;justify-content:center;font-family:'Noto Serif SC';font-weight:800;color:var(--seal);font-size:13px;flex:none;}
+.cluster-head h2{font-family:'Noto Serif SC';font-size:19px;margin:0;}
+.cluster-head .cns{color:var(--ink-soft);font-size:13px;font-weight:400;}
+.day-card{background:white;border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-bottom:9px;position:relative;}
+.day-card .dn{position:absolute;top:-9px;left:12px;background:var(--seal);color:white;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;}
+.day-card .act{font-size:14px;line-height:1.6;margin:8px 0 6px;}
+.day-card .meta{font-size:12px;color:var(--ink-soft);}
+.hotel-card{background:white;border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-bottom:9px;}
+.hotel-card .hcity{display:inline-block;background:var(--seal);color:white;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;margin-bottom:7px;}
+.hotel-card .hname{font-weight:700;font-size:14px;margin-bottom:1px;}
+.hotel-card .hcn{font-family:'Noto Serif SC',serif;font-size:13px;color:var(--gold);margin-bottom:5px;}
+.hotel-card .hmeta{display:flex;gap:14px;font-size:12.5px;flex-wrap:wrap;margin-bottom:5px;}
+.hotel-card .hnote{font-size:12.5px;color:var(--ink-soft);margin-bottom:4px;}
+.hotel-card .halt{font-size:12px;color:var(--gold);}
+.hotel-card a{color:var(--seal-dark);font-weight:700;text-decoration:none;}
+.phrase-card{background:white;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:7px;}
+.phrase-card .vi{font-weight:600;font-size:13.5px;margin-bottom:3px;}
+.phrase-card .zh{font-family:'Noto Serif SC',serif;font-size:17px;color:var(--seal-dark);margin-bottom:2px;}
+.phrase-card .py{font-size:11.5px;color:var(--ink-soft);font-style:italic;}
+.emg-box{background:var(--seal);color:white;border-radius:10px;padding:13px 15px;margin-bottom:12px;}
+.emg-box h3{font-size:13.5px;margin-bottom:7px;font-family:'Noto Serif SC';}
+.emg-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.2);font-size:13.5px;}
+.emg-row:last-child{border-bottom:none;}
+.emg-row a{color:white;font-weight:700;text-decoration:none;}
+.embassy-card{background:white;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;font-size:13px;}
+.embassy-card .ename{font-weight:700;margin-bottom:3px;}
+.embassy-card .eaddr{color:var(--ink-soft);margin-bottom:4px;}
+.embassy-card a{color:var(--seal-dark);font-weight:700;text-decoration:none;}
+ol.protocol{padding-left:18px;font-size:13.5px;line-height:1.7;}
+ol.protocol li{margin-bottom:9px;}
+.card-tpl{border:2px dashed var(--gold);border-radius:10px;padding:15px;font-size:13px;line-height:2.1;background:white;}
+.fill{border-bottom:1px solid var(--ink-soft);display:inline-block;min-width:100px;}
+.leg-tbl,.cn-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:16px;}
+.leg-tbl th,.leg-tbl td,.cn-tbl th,.cn-tbl td{border-bottom:1px solid var(--line);padding:7px 5px;text-align:left;vertical-align:top;}
+.leg-tbl th,.cn-tbl th{color:var(--ink-soft);font-weight:600;font-size:11px;text-transform:uppercase;}
+.cn-tbl td:nth-child(2){font-family:'Noto Serif SC',serif;font-size:15px;color:var(--seal-dark);}
+h3.sub{font-family:'Noto Serif SC',serif;font-size:15px;margin:16px 0 8px;}
+.note{font-size:12px;color:var(--ink-soft);font-style:italic;margin-bottom:12px;}
+@media(max-width:720px){
+  .map-body{flex-direction:column;height:auto;}
+  #leaflet-map{height:250px;flex:none;width:100%;}
+  .map-sidebar{flex:none;max-height:none;border-left:none;border-top:1px solid var(--line);}
+  .photo-panel{flex:none;border-left:none;border-top:2px solid var(--gold);}
+  .photo-grid img{aspect-ratio:1/1;}
+}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--ink);color:var(--paper);text-align:center;padding:9px;padding-bottom:calc(9px + env(safe-area-inset-bottom));font-size:12px;z-index:200;}
+footer b{color:white;}
+
+/* ═══ v3 ═══ */
+main{max-width:none;}
+.hbox{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;margin:0 12px 9px;}
+.hbox.pick{border-color:var(--seal);border-width:2px;background:#FFFBF6;}
+.hb-tag{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.6px;background:var(--seal);color:#fff;padding:2px 7px;border-radius:20px;margin-bottom:5px;}
+.hb-tag.alt{background:var(--paper-dim);color:var(--ink-soft);}
+.hb-name{font-weight:700;font-size:13.5px;line-height:1.3;}
+.hb-cn{font-family:'Noto Serif SC',serif;color:var(--gold);font-size:12px;margin:1px 0 4px;}
+.hb-meta{font-size:11.5px;color:var(--ink-soft);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:5px;}
+.hb-meta a{color:var(--seal);font-weight:600;text-decoration:none;}
+.hb-note{font-size:11.5px;line-height:1.55;}
+.hb-warn{font-size:11px;line-height:1.5;color:var(--seal-dark);background:#FBEFEC;border-left:3px solid var(--seal);padding:5px 8px;border-radius:0 5px 5px 0;margin-top:5px;}
+.hb-dist{margin-top:7px;border-top:1px dashed var(--line);padding-top:6px;}
+.hb-dist>b{font-size:9.5px;letter-spacing:.5px;color:var(--ink-soft);text-transform:uppercase;display:block;margin-bottom:4px;}
+.dr{display:flex;align-items:flex-start;gap:7px;padding:5px 0;border-bottom:1px dotted var(--line);cursor:pointer;min-height:38px;}
+.dr:last-child{border:none;}
+.dr:active{background:var(--paper-dim);}
+.dr .drn{flex:1;font-size:11.5px;line-height:1.4;}
+.dr .drv{text-align:right;white-space:nowrap;font-size:11px;font-weight:700;color:var(--seal);line-height:1.4;}
+.dr .drv i{display:block;font-style:normal;font-weight:600;font-size:10px;color:var(--ink-soft);}
+.mv{display:inline-block;font-size:9px;font-weight:800;padding:1px 5px;border-radius:3px;margin-left:4px;vertical-align:middle;}
+.mv.walk{background:#25603B;color:#fff;}
+.mv.car{background:#1F3B57;color:#fff;}
+.mv.far{background:var(--seal);color:#fff;}
+.hbtnrow{display:flex;gap:6px;margin:0 12px 9px;}
+.hbtn{flex:1;text-align:center;font-size:11px;font-weight:700;padding:9px 4px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink-soft);cursor:pointer;min-height:38px;}
+.hbtn.on{background:var(--seal);border-color:var(--seal);color:#fff;}
+.linkrow{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap;}
+.lnk{flex:1 1 auto;min-width:78px;text-align:center;font-size:10.5px;font-weight:700;padding:8px 6px;border-radius:7px;background:var(--ink);color:var(--paper);text-decoration:none;min-height:36px;display:flex;align-items:center;justify-content:center;}
+.lnk.gold{background:var(--gold);}
+.lnk.seal{background:var(--seal);}
+.acc{display:inline-block;font-size:8.5px;font-weight:800;padding:1px 5px;border-radius:3px;letter-spacing:.4px;margin-left:4px;}
+.acc.c{background:#25603B;color:#fff;}.acc.k{background:#B08D3E;color:#fff;}.acc.d{background:#A8331F;color:#fff;}
+.cut{opacity:.5;}
+
+/* Cột ảnh 2 tầng */
+.imgcol{display:flex;flex-direction:column;background:var(--paper-dim);border-right:1px solid var(--line);overflow:hidden;}
+.imgpane{flex:1 1 50%;display:flex;flex-direction:column;overflow:hidden;min-height:0;}
+.imgpane+.imgpane{border-top:3px solid var(--ink);}
+.ip-head{background:var(--ink);color:var(--paper);padding:8px 11px;flex:none;}
+.ip-head .ipl{font-size:9px;letter-spacing:1.3px;color:var(--gold);font-weight:800;}
+.ip-head .ipt{font-size:12.5px;font-weight:700;line-height:1.3;margin-top:1px;}
+.ip-head .ipc{font-family:'Noto Serif SC',serif;font-size:11px;color:#D8CFB8;}
+.ip-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:9px;min-height:0;}
+.ip-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.ip-grid img{width:100%;height:88px;object-fit:cover;border-radius:7px;border:1px solid var(--line);cursor:pointer;background:#fff;display:block;}
+.ip-grid img.wide{grid-column:1/-1;height:132px;}
+.ip-msg{font-size:11px;line-height:1.6;color:var(--ink-soft);background:#fff;border:1px dashed var(--line);border-radius:8px;padding:10px;}
+.ip-load{font-size:11px;color:var(--ink-soft);text-align:center;padding:16px 8px;}
+.ip-cap{font-size:10.5px;line-height:1.5;color:var(--ink-soft);margin-top:7px;}
+.ip-cn{font-family:'Noto Serif SC',serif;font-size:17px;color:var(--ink);user-select:all;background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 9px;display:inline-block;margin-top:6px;}
+
+.map-body{display:flex;height:calc(100dvh - 178px);min-height:460px;}
+#leaflet-map{flex:0 0 42%;min-height:0;z-index:1;}
+.imgcol{flex:0 0 23%;}
+.map-sidebar{flex:1;overflow-y:auto;background:#fff;border-left:1px solid var(--line);-webkit-overflow-scrolling:touch;}
+.photo-panel{display:none;}
+.routebox{background:#EDF4EE;border-left:3px solid #25603B;padding:8px 10px;border-radius:0 6px 6px 0;font-size:11px;line-height:1.6;margin-top:7px;}
+.routebox b{color:#1E4A2E;}
+.routebox.fail{background:#FBEFEC;border-left-color:var(--seal);}
+.routebox.fail b{color:var(--seal-dark);}
+.legend{display:flex;gap:7px;flex-wrap:wrap;padding:7px 12px;font-size:10px;color:var(--ink-soft);align-items:center;background:var(--paper);border-bottom:1px solid var(--line);}
+.rstat{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--paper-dim);color:var(--ink-soft);}
+.rstat.ok{background:#25603B;color:#fff;}
+.rstat.busy{background:var(--gold);color:#fff;}
+.rstat.err{background:var(--seal);color:#fff;}
+
+/* các tab khác */
+.leg-card{background:#fff;border:1.5px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:12px 13px;margin-bottom:11px;}
+.leg-card.urgent{border-left-color:var(--seal);background:#FFFBF6;}
+.leg-card.done{border-left-color:#25603B;}
+.leg-head{font-weight:800;font-size:14px;margin-bottom:2px;}
+.leg-cn{font-family:'Noto Serif SC',serif;color:var(--gold);font-size:12px;margin-bottom:7px;}
+.leg-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.chip{font-size:10.5px;font-weight:700;background:var(--paper-dim);border-radius:20px;padding:3px 9px;color:var(--ink-soft);}
+.chip.mode{background:var(--ink);color:var(--paper);}
+.leg-row{font-size:11.5px;line-height:1.6;margin-bottom:6px;}
+.leg-row b.lbl{display:block;font-size:9.5px;letter-spacing:.6px;color:var(--seal);text-transform:uppercase;margin-bottom:1px;}
+.warnbox{font-size:11.5px;line-height:1.6;background:#FBEFEC;border-left:3px solid var(--seal);padding:8px 10px;border-radius:0 6px 6px 0;margin-top:7px;color:var(--seal-dark);}
+.okbox{font-size:11.5px;line-height:1.6;background:#EDF4EE;border-left:3px solid #25603B;padding:8px 10px;border-radius:0 6px 6px 0;margin-top:7px;color:#1E4A2E;}
+.infobox{font-size:11.5px;line-height:1.6;background:#EFF3F7;border-left:3px solid #1F3B57;padding:8px 10px;border-radius:0 6px 6px 0;margin-top:7px;color:#173047;}
+.cd-tbl,.yn-tbl,.el-tbl{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:14px;}
+.cd-tbl th,.yn-tbl th{background:var(--ink);color:var(--paper);text-align:left;padding:7px 8px;font-size:10.5px;}
+.el-tbl th{background:var(--gold);color:#fff;text-align:left;padding:7px 8px;font-size:10.5px;}
+.cd-tbl td,.yn-tbl td,.el-tbl td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top;line-height:1.5;}
+.cd-tbl tr.p1 td{background:#FFFBF6;}
+.pri{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;font-size:10px;font-weight:800;color:#fff;}
+.pri.p1{background:var(--seal);}.pri.p2{background:var(--gold);}.pri.p3{background:var(--ink-soft);}
+.gcard{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:10px;}
+.gcard h4{font-size:13px;margin-bottom:4px;}
+.gcard p{font-size:11.5px;line-height:1.6;}
+.gcard .gtip{font-size:11px;line-height:1.55;background:var(--paper-dim);padding:6px 9px;border-radius:6px;margin-top:6px;color:var(--ink-soft);}
+.subhead{font-family:'Noto Serif SC',serif;font-size:15px;font-weight:800;margin:20px 12px 9px;padding-bottom:5px;border-bottom:2px solid var(--seal);}
+.part{background:var(--ink);color:var(--paper);margin:20px 0 12px;padding:11px 14px;}
+.part .pnum{font-size:10px;letter-spacing:1.5px;color:var(--gold);font-weight:800;}
+.part h3{font-family:'Noto Serif SC',serif;font-size:17px;margin:2px 0 3px;}
+.part p{font-size:11.5px;color:#D8CFB8;line-height:1.5;}
+.steps{counter-reset:s;list-style:none;padding:0 12px;}
+.steps li{counter-increment:s;position:relative;padding:0 0 11px 30px;font-size:12px;line-height:1.65;}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:21px;height:21px;line-height:21px;text-align:center;border-radius:50%;background:var(--seal);color:#fff;font-size:11px;font-weight:800;}
+.bk-card{background:#fff;border:1.5px solid var(--line);border-radius:12px;margin:0 12px 13px;overflow:hidden;}
+.bk-h{background:var(--paper-dim);padding:12px 13px;cursor:pointer;display:flex;align-items:center;gap:9px;min-height:46px;}
+.bk-h .bi{font-size:19px;}
+.bk-h .bt{font-weight:800;font-size:13px;line-height:1.3;flex:1;}
+.bk-h .bx{font-size:17px;color:var(--seal);font-weight:800;}
+.bk-body{display:none;padding:11px 0 4px;}
+.bk-card.open .bk-body{display:block;}
+.bk-intro{font-size:11.5px;line-height:1.6;color:var(--ink-soft);padding:0 13px 10px;}
+.no-card{background:#fff;border:1.5px solid var(--line);border-left:5px solid var(--seal);border-radius:10px;padding:12px 13px;margin-bottom:11px;}
+.no-card h4{font-size:13.5px;margin-bottom:6px;line-height:1.35;}
+.no-card .nl{font-size:9.5px;letter-spacing:.6px;color:var(--seal);font-weight:800;text-transform:uppercase;display:block;margin:7px 0 2px;}
+.no-card p{font-size:11.5px;line-height:1.6;}
+.day-card .dt{font-size:10.5px;font-weight:800;color:var(--gold);letter-spacing:.5px;margin-bottom:3px;}
+.nightbadge{font-size:10px;font-weight:700;background:var(--paper-dim);color:var(--ink-soft);padding:2px 8px;border-radius:20px;margin-left:7px;}
+.legmini{background:var(--ink);color:var(--paper);border-radius:10px;padding:12px 13px;margin-top:4px;cursor:pointer;}
+.legmini .lm-t{font-size:9.5px;letter-spacing:1.2px;color:var(--gold);font-weight:800;}
+.legmini .lm-r{font-weight:700;font-size:13px;margin:3px 0 4px;}
+.legmini .lm-m{font-size:11.5px;color:#D8CFB8;line-height:1.5;}
+.legmini .lm-go{font-size:10.5px;color:var(--gold);font-weight:700;margin-top:6px;}
+.verdict{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:13px 14px;margin-bottom:12px;}
+.verdict .vh{display:flex;align-items:center;gap:9px;margin-bottom:7px;}
+.verdict .vb{font-size:10px;font-weight:800;letter-spacing:.7px;padding:4px 9px;border-radius:20px;color:#fff;white-space:nowrap;}
+.verdict .vb.yes{background:#25603B;}
+.verdict .vb.care{background:var(--gold);}
+.verdict .vb.no{background:var(--seal);}
+.verdict .vt{font-weight:800;font-size:14px;line-height:1.3;}
+.verdict p{font-size:11.5px;line-height:1.65;margin-bottom:6px;}
+.fee-tbl{width:100%;border-collapse:collapse;font-size:11px;margin:8px 0;}
+.fee-tbl th{background:var(--paper-dim);padding:6px 7px;text-align:left;font-size:10px;}
+.fee-tbl td{border-bottom:1px solid var(--line);padding:6px 7px;}
+.fee-tbl td.free{color:#25603B;font-weight:800;}
+.fee-tbl td.pay{color:var(--seal);font-weight:800;}
+
+/* ═══ MOBILE / iPHONE ═══ */
+nav.tabs button{padding:14px 13px;min-height:46px;}
+@media(max-width:1100px){
+ .map-body{flex-direction:column;height:auto;}
+ #leaflet-map{flex:none;height:52dvh;min-height:290px;width:100%;}
+ .imgcol{flex:none;border-right:none;border-top:1px solid var(--line);}
+ .imgpane{flex:none;}
+ .ip-body{max-height:none;overflow:visible;}
+ .ip-grid img{height:104px;}
+ .map-sidebar{flex:none;border-left:none;border-top:1px solid var(--line);}
+}
+@media(max-width:560px){
+ .hero{padding:16px 14px 14px;}
+ .hero h1{font-size:18px;}
+ .hero p{font-size:10.5px;}
+ .hero .stamp{width:40px;height:40px;}
+ nav.tabs button{font-size:12px;padding:13px 11px;}
+ .sec-inner{padding:12px 10px 26px;}
+ .hbox,.hbtnrow,.bk-card{margin-left:9px;margin-right:9px;}
+ .ip-grid img{height:120px;}
+ .cd-tbl,.yn-tbl,.el-tbl{font-size:11px;}
+ .cd-tbl td,.yn-tbl td,.el-tbl td{padding:6px 5px;}
+ .cd-tbl th,.yn-tbl th,.el-tbl th{padding:6px 5px;font-size:9.5px;}
+ table.leg-tbl{display:block;overflow-x:auto;}
+ .dr{min-height:44px;}
+}
+body{padding-bottom:calc(58px + env(safe-area-inset-bottom));}
+footer{padding-bottom:calc(9px + env(safe-area-inset-bottom));}
+.leaflet-control-zoom a{width:34px!important;height:34px!important;line-height:34px!important;font-size:19px!important;}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
+</style>
+</head><body>
+<div class="hero">
+  <h1>客途 · LỘ TRÌNH TRUNG QUỐC <span style="font-size:12px;color:#B08D3E;">v3</span></h1>
+  <p>16 NGÀY · GIA ĐÌNH 5 NGƯỜI · 31/7 → 15/8/2026 · SGN → QUẢNG CHÂU → BẮC KINH → SGN</p>
+  <div class="stamp"><span>16<br>日</span></div>
+</div>
+<nav class="tabs" id="topTabs"></nav>
+<main id="mainContent"></main>
+<div class="lightbox" id="lightbox" onclick="closeLB(event)">
+  <span class="lb-close" onclick="closeLB(event)">&times;</span>
+  <span class="lb-nav lb-prev" onclick="lbNav(-1,event)">&#8249;</span>
+  <img id="lbImg" src="" alt="">
+  <span class="lb-nav lb-next" onclick="lbNav(1,event)">&#8250;</span>
+</div>
+<footer>Chạm tab để chuyển &nbsp;·&nbsp; 🏨 Bấm khách sạn để tính đường bộ &nbsp;·&nbsp; <b>Đặt vé</b> &amp; <b>Hành lý</b> ở cuối</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+var mapGroups=[{"key": "g1", "metro": true, "label": "Quảng Châu", "cn": "广州", "days": "Ngày 1–2 · 31/7–1/8", "center": [23.122, 113.262], "zoom": 12, "color": "#C07C2A", "hotels": [{"name": "voco Guangzhou Shifu", "cn": "广州十甫voco酒店", "rating": "4.3★ (154)", "tel": "+86 20 8138 0088", "lat": 23.1131195, "lng": 113.2454477, "pick": 1, "note": "Thương hiệu IHG — chắc chắn nhận khách nước ngoài. Phòng rộng, sát phố đi bộ Thượng Hạ Cửu và Vĩnh Khánh Phường. Khách review nhân viên giúp nhận hàng Taobao.", "warn": ""}, {"name": "Stargazing Platform Inn", "cn": "观星台客栈", "rating": "4.9★ (254)", "tel": "+86 189 3399 5166", "lat": 23.11404, "lng": 113.24684, "pick": 0, "note": "Ngay giữa phố đi bộ Thượng Hạ Cửu. Có Family Suite (1 giường đôi + 1 futon) — phù hợp nhà 5 người. Sân thượng ngắm phố.", "warn": "Vài review nói phòng cũ, buồng tắm không có vách riêng."}, {"name": "Value Comfort Hotel Guangzhou", "cn": "大新路酒店", "rating": "4.8★ (6)", "tel": "+86 135 7023 5276", "lat": 23.115436, "lng": 113.254889, "pick": 0, "note": "Gần chợ Thập Tam Hàng nhất trong 3 lựa chọn. Khách review nhân viên hỗ trợ đặt Taobao, có bồn cầu thông minh.", "warn": "Chỉ 6 đánh giá — mẫu quá nhỏ để tin chắc."}], "places": [{"name": "Trần Gia Từ", "cn": "陈家祠", "lat": 23.1299, "lng": 113.2401, "cat": "🏯", "rating": "4.5★", "day": "N1 chiều", "note": "Từ đường họ Trần lớn nhất TQ, kiến trúc Lĩnh Nam, xây 1894. Metro Line 1 ga Chen Clan Academy.", "acc": "chắc", "idx": 0}, {"name": "Sa Diện · Vĩnh Khánh Phường", "cn": "沙面·永庆坊", "lat": 23.1085, "lng": 113.2385, "cat": "🏛", "rating": "4.6★", "day": "N1 chiều", "note": "Đảo Sa Diện — kiến trúc thuộc địa châu Âu thế kỷ 19, rất đẹp lúc chiều. Thêm vào vì Hiền thích kiến trúc.", "acc": "khá chắc", "idx": 1}, {"name": "Tháp Quảng Châu", "cn": "广州塔", "lat": 23.1075, "lng": 113.3401, "cat": "🗼", "rating": "4.6★", "day": "N1 tối", "note": "Tiểu Man Yêu. Đẹp nhất sau 19h30 khi lên đèn. Không cần lên tháp, ngắm từ bờ đối diện là đủ.", "acc": "chắc", "idx": 2}, {"name": "Chợ Thập Tam Hàng", "cn": "十三行服装批发市场", "lat": 23.11114, "lng": 113.250675, "cat": "🧥", "rating": "4.4★", "day": "N2 sáng sớm", "note": "Chợ sỉ quần áo giá rẻ. MỞ TỪ ~5–6h SÁNG, ĐÓNG ~15h — phải đi sớm. Mua tối thiểu 5 món/mẫu.", "acc": "khá chắc", "idx": 3}, {"name": "Chợ Nhất Đức Lộ", "cn": "一德路玩具精品市场", "lat": 23.112705, "lng": 113.256432, "cat": "🧸", "rating": "4.4★", "day": "N2 sáng", "note": "Đồ chơi, văn phòng phẩm, quà tặng. Cách Thập Tam Hàng ~600m — đi bộ được. Mở 9h–19h.", "acc": "khá chắc", "idx": 4}, {"name": "Chợ Bạch Mã", "cn": "白马服装市场", "lat": 23.146736, "lng": 113.254239, "cat": "👔", "rating": "4.4★", "day": "N2 chiều", "note": "Chợ sỉ quần áo uy tín nhất Quảng Châu, hàng trung-cao cấp, 8 tầng. Mở 8h–18h. Sát ga Quảng Châu.", "acc": "khá chắc", "idx": 5}, {"name": "Chợ vải Trung Đại — ĐÃ CẮT", "cn": "中大布匹市场", "lat": 23.07948, "lng": 113.295536, "cat": "✂️", "rating": "4.6★", "day": "cắt", "note": "CẮT KHỎI LỊCH: cách cụm chợ chính ~20km về Hải Châu, chỉ hữu ích cho ngành vải/may. Giữ trên bản đồ để anh biết vị trí nếu đổi ý.", "acc": "khá chắc", "idx": 6}]}, {"key": "g2", "metro": true, "label": "Thâm Quyến", "cn": "深圳", "days": "Ngày 3 · 2/8", "center": [22.53, 114.02], "zoom": 12, "color": "#A8331F", "hotels": [{"name": "Hampton by Hilton Futian Huaqiangbei", "cn": "福田华强北希尔顿欢朋", "rating": "4.8★ (54)", "tel": "+86 755 8299 3999", "lat": 22.544657, "lng": 114.0912, "pick": 1, "note": "Ga metro ngay dưới toà nhà. Sát chợ Huaqiangbei — đi bộ ra chợ. Mới, rất sạch, phòng rộng. Thương hiệu Hilton nên chắc chắn nhận khách nước ngoài.", "warn": "Có review phàn nàn mùi thuốc lá lọt từ phòng khác."}, {"name": "Huaqiang Plaza Hotel", "cn": "华强广场酒店", "rating": "4.6★ (337)", "tel": "+86 755 8320 3813", "lat": 22.544418, "lng": 114.08668, "pick": 0, "note": "Giữa lòng Huaqiangbei. Phòng sang, rèm chắn sáng tốt, buffet sáng ngon. MÁY GIẶT + SẤY MIỄN PHÍ — rất đáng cho chuyến 16 ngày.", "warn": ""}, {"name": "Atour Hotel Shenzhen Huaqiang North", "cn": "亚朵酒店·华强北", "rating": "4.7★ (16)", "tel": "+86 755 8318 0666", "lat": 22.54677, "lng": 114.095228, "pick": 0, "note": "Chuỗi Atour, phòng sạch, nhân viên thân thiện. Mọi thứ trong tầm đi bộ.", "warn": ""}], "places": [{"name": "Chợ Huaqiangbei", "cn": "华强北商业街", "lat": 22.5445, "lng": 114.0855, "cat": "💻", "rating": "4.5★", "day": "N3 chiều", "note": "Chợ điện tử lớn nhất TQ — đúng nghề Hiền. TRONG NHÀ, CÓ ĐIỀU HÒA nên phù hợp ngày nóng 35°C. MUA SẠC DỰ PHÒNG CÓ NHÃN CCC Ở ĐÂY.", "acc": "chắc", "idx": 0}, {"name": "Talent Park", "cn": "深圳人才公园", "lat": 22.5112, "lng": 113.9463, "cat": "🌃", "rating": "4.7★", "day": "N3 tối", "note": "Drone show ban đêm + skyline vịnh Thâm Quyến. Trẻ con rất thích. Nên tới trước 19h30.", "acc": "chắc", "idx": 1}, {"name": "DJI Flagship OCT Harbour", "cn": "大疆旗舰店·欢乐海岸", "lat": 22.5181, "lng": 113.9641, "cat": "🚁", "rating": "4.7★", "day": "N4 sáng", "note": "4.000m², có khu bay thử drone. Chỗ nên mua Osmo Pocket 3 thay cho drone. Cách Huawei MixC ~2km.", "acc": "chắc", "idx": 2}, {"name": "Huawei Flagship MixC", "cn": "华为旗舰店·万象城", "lat": 22.536, "lng": 113.97, "cat": "📱", "rating": "4.8★", "day": "N4 sáng", "note": "Flagship 3 tầng, có xe AITO & HarmonyOS. Gần DJI nên gộp một buổi.", "acc": "khá chắc", "idx": 3}, {"name": "Ping An Free Sky — ĐÃ CẮT", "cn": "平安金融中心", "lat": 22.5331, "lng": 114.0559, "cat": "🏙", "rating": "4.9★", "day": "cắt", "note": "CẮT KHỎI LỊCH: trùng chức năng với Shanghai Tower ngày 10 (cả hai là đài quan sát tầng cao). Đi một cái là đủ.", "acc": "chắc", "idx": 4}]}, {"key": "g3", "metro": true, "label": "Hàng Châu", "cn": "杭州", "days": "Ngày 4 · 3/8", "center": [30.245, 120.158], "zoom": 13, "color": "#3D7A4F", "hotels": [{"name": "West Lake Hefangjie Banland Hotel", "cn": "西湖河坊街花间堂", "rating": "4.7★ (3)", "tel": "+86 571 8655 7111", "lat": 30.239532, "lng": 120.175316, "pick": 1, "note": "NGAY TRÊN phố Hà Phường — mở cửa là ra đúng con phố bánh kẹo anh muốn quay lại. Phòng rộng, có trợ lý giọng nói.", "warn": "Trên Google Maps hiện tên 'Nostalgia' — đừng tưởng sai chỗ. Chỉ 3 đánh giá."}, {"name": "Home Inn Plus Wushan Square Hefang Street", "cn": "如家精选·吴山广场河坊街", "rating": "4.4★ (5)", "tel": "+86 138 0572 7820", "lat": 30.240722, "lng": 120.165938, "pick": 0, "note": "Đầu tây phố Hà Phường, cạnh Quảng trường Ngô Sơn. Chuỗi Home Inn nên giá dễ chịu, sạch.", "warn": "Cạnh chợ hoa-chim nên nhiều muỗi — đóng cửa nhanh khi ra vào."}, {"name": "EBO Hotel", "cn": "依博酒店", "rating": "4.7★ (53)", "tel": "+86 571 8755 6188", "lat": 30.263668, "lng": 120.16431, "pick": 0, "note": "Nhiều đánh giá nhất trong 3 lựa chọn, phòng rộng có ban công, đáng giá tiền. Gần chợ đêm Vũ Lâm.", "warn": "Cách phố Hà Phường ~3km — phải đi taxi/metro, không đi bộ được."}], "places": [{"name": "Phố Hà Phường", "cn": "河坊街", "lat": 30.24012, "lng": 120.17249, "cat": "🏮", "rating": "4.5★", "day": "N4 tối", "note": "ĐÂY LÀ CON PHỐ ANH TÌM (~85%). Bánh kẹo, ô mai, đặc sản, đồ lưu niệm ngập tràn. Dấu hiệu nhận ra: hiệu thuốc Đông y cổ Hồ Khánh Dư Đường 胡庆余堂 và tiệm kéo Trương Tiểu Tuyền 张小泉.", "acc": "khá chắc", "idx": 0}, {"name": "Nam Tống Ngự Nhai", "cn": "南宋御街", "lat": 30.244319, "lng": 120.170648, "cat": "🏘", "rating": "4.2★", "day": "N4 tối", "note": "Nối vuông góc với Hà Phường, có kênh nước chạy dọc phố. Đi cùng một buổi với Hà Phường là trùm chắc chắn được chỗ anh nhớ.", "acc": "chắc", "idx": 1}, {"name": "Miếu Nhạc Phi", "cn": "岳王庙", "lat": 30.252015, "lng": 120.134844, "cat": "⚔️", "rating": "4.4★", "day": "N4 chiều", "note": "Mộ Nhạc Phi — nghĩa khí trung liệt, cùng dòng với Quan Thánh. Vé 25 tệ. LƯU Ý: khách review chỉ mua vé được bằng WeChat Pay, KHÔNG dùng Alipay.", "acc": "chắc", "idx": 2}]}, {"key": "g4", "metro": false, "label": "Nghĩa Ô", "cn": "义乌", "days": "Ngày 5 · 4/8", "center": [29.332, 120.1], "zoom": 13, "color": "#8A6A2F", "hotels": [{"name": "YiWU Best Hotel", "cn": "义乌贝斯特酒店", "rating": "4.6★ (114)", "tel": "tra trên Trip.com", "lat": 29.336704, "lng": 120.10267, "pick": 1, "note": "Nhiều đánh giá nhất, buffet sáng được khen rất nhiều. Khách review 'cổng số 27 của chợ ngay gần'. Phòng rộng.", "warn": "Có review nói phòng nhiều bụi, buồng tắm cần chú ý."}, {"name": "Yiwu Ruifeng Hotel", "cn": "义乌瑞丰宾馆", "rating": "4.5★ (6)", "tel": "+86 579 8525 7888", "lat": 29.34146, "lng": 120.105878, "pick": 0, "note": "Giá rất mềm (~208 tệ/phòng theo review), đi bộ được tới chợ, gần chợ đêm. Bao ăn sáng.", "warn": "Khách sạn 3 sao địa phương, phòng nhỏ, nhân viên nói tiếng Anh hạn chế."}, {"name": "Yindu Hotel", "cn": "银都酒店", "rating": "4.4★ (301)", "tel": "+86 579 8558 8888", "lat": 29.316092, "lng": 120.089889, "pick": 0, "note": "301 đánh giá — đáng tin nhất về dữ liệu. Mới cải tạo, nhân viên nhiệt tình, quen tiếp khách nước ngoài đi buôn.", "warn": "Ở trung tâm thành phố, cách chợ xa hơn 2 lựa chọn trên."}], "places": [{"name": "Chợ Nghĩa Ô Khu 2 — NGŨ KIM/DỤNG CỤ", "cn": "国际商贸城二区", "lat": 29.332, "lng": 120.0985, "cat": "🔧", "rating": "4.5★", "day": "N5 ưu tiên 1", "note": "TẦNG 2 KHU 2 = ngũ kim, dụng cụ cầm tay, đồ điện, ổ khoá, phụ tùng xe. ~70% gian là nhà máy bán trực tiếp, nhiều xưởng từ Vĩnh Khang/Ôn Châu. ĐÂY LÀ ĐIỂM ĐẮT GIÁ NHẤT CHUYẾN CHO NGHỀ CỦA ANH.", "acc": "đoán vị trí", "idx": 0}, {"name": "Chợ Nghĩa Ô Khu 1", "cn": "国际商贸城一区", "lat": 29.3268, "lng": 120.093, "cat": "🧸", "rating": "4.5★", "day": "N5", "note": "Đồ chơi, trang sức, phụ kiện tóc, hoa giả, đồ thủ công, khung ảnh.", "acc": "đoán vị trí", "idx": 1}, {"name": "Chợ Nghĩa Ô Khu 4", "cn": "国际商贸城四区", "lat": 29.3386, "lng": 120.1042, "cat": "🧦", "rating": "4.5★", "day": "N5", "note": "Đồ dùng hằng ngày, dệt kim, giày, thắt lưng, khăn. 16.000 gian.", "acc": "khá chắc", "idx": 2}, {"name": "Chợ Nghĩa Ô Khu 5", "cn": "国际商贸城五区", "lat": 29.345, "lng": 120.109, "cat": "📦", "rating": "4.5★", "day": "N5 nếu còn sức", "note": "Hàng nhập khẩu, bộ đồ giường, vải, phụ tùng xe/mô tô. Tầng 5 là trung tâm thương mại điện tử.", "acc": "đoán vị trí", "idx": 3}]}, {"key": "g5", "metro": false, "label": "Hoành Điếm", "cn": "横店", "days": "Ngày 6–7 · 5–6/8", "center": [29.162, 120.31], "zoom": 12, "color": "#B08D3E", "hotels": [{"name": "Crystal Orange Hengdian World Studios", "cn": "桔子水晶·横店影视城", "rating": "chưa đủ đánh giá", "tel": "+86 579 8658 6688", "lat": 29.151807, "lng": 120.316828, "pick": 1, "note": "Trong khu phim trường, chuỗi Crystal Orange (Huazhu) nên tiêu chuẩn ổn định. 2 đêm ở một chỗ, không phải chuyển phòng.", "warn": "Google chưa có đánh giá — phải xem điểm thật trên Trip.com trước khi đặt."}, {"name": "Dream Valley Atour X Hotel", "cn": "横店影视城梦幻谷亚朵X", "rating": "5.0★ (1)", "tel": "+86 579 8663 0888", "lat": 29.15407, "lng": 120.32246, "pick": 0, "note": "Sát Mộng Huyễn Cốc — tối xem show xong về phòng vài phút. Phòng rộng, có nhiều loại gối, phục vụ phòng tốt.", "warn": "Chỉ 1 đánh giá trên Google."}, {"name": "Jinjiang Inn Hengdian World Studios", "cn": "锦江之星·横店影视城", "rating": "3.8★ (5)", "tel": "+86 579 8658 5366", "lat": 29.141218, "lng": 120.30937, "pick": 0, "note": "Phương án tiết kiệm, chuỗi Jinjiang. Dùng khi 2 cái trên hết phòng.", "warn": "Điểm thấp nhất trong 3 lựa chọn."}], "places": [{"name": "Quảng Châu Nhai · Hương Cảng Nhai", "cn": "广州街·香港街", "lat": 29.177443, "lng": 120.297815, "cat": "🚢", "rating": "4.3★", "day": "N6 chiều-tối", "note": "ĐÚNG CÁI ANH MUỐN — 'Bến Thượng Hải cổ'. Dựng 1996 để quay phim Chiến tranh Nha phiến, tái hiện Quảng Châu & Hồng Kông quanh 1840: Hoàng Hậu Đại Đạo, phủ Toàn quyền, doanh Victoria, ngân hàng HSBC. MỞ TỚI 20h — khu duy nhất mở tối. Khách review: nên tới trước 17h, ở tới 20h.", "acc": "chắc", "idx": 0}, {"name": "Minh Thanh Cung Uyển", "cn": "明清宫苑", "lat": 29.1712, "lng": 120.2935, "cat": "🏯", "rating": "4.5★", "day": "N7 sáng", "note": "TRIỀU MINH + THANH. Bản sao Tử Cấm Thành, 1500 mẫu — KHU LỚN NHẤT Hoành Điếm, đi bộ rất mệt nên để buổi sáng mát. Show 紫禁大典, 公主大婚. Các show thường kết thúc ~16–17h.", "acc": "đoán vị trí", "idx": 1}, {"name": "Tần Vương Cung", "cn": "秦王宫", "lat": 29.149, "lng": 120.313, "cat": "⚔️", "rating": "4.7★", "day": "N7 chiều", "note": "TRIỀU TẦN + HÁN. Điện Tứ Hải Quy Nhất. Có TÀU LƯỢN 4D 龙帝惊临 (8:30–16:30) — trẻ con thích. Show 梦回秦汉, 英雄比剑.", "acc": "đoán vị trí", "idx": 2}, {"name": "Mộng Huyễn Cốc", "cn": "梦幻谷", "lat": 29.1541, "lng": 120.3225, "cat": "🎆", "rating": "4.6★", "day": "N6 tối", "note": "Công viên đêm. MÙA HÈ 13/6–31/8 MỞ 13:30–21:00. Show 暴雨山洪 (mưa bão lũ núi) ~19:50 và 梦幻太极 ~20:30 — trẻ con cực thích. Có khu Trẻ Mộng Công Xưởng.", "acc": "khá chắc", "idx": 3}, {"name": "Thanh Minh Thượng Hà Đồ", "cn": "清明上河图", "lat": 29.1447, "lng": 120.323, "cat": "🛶", "rating": "4.5★", "day": "tuỳ chọn", "note": "TRIỀU TỐNG — Khai Phong, Biện Hà, Khai Phong phủ. Chỉ đi nếu còn sức, đây là khu có thể bỏ.", "acc": "đoán vị trí", "idx": 4}]}, {"key": "g6", "metro": false, "label": "Vĩnh Khang · Kim Hoa", "cn": "永康·金华", "days": "Ngày 8 · 7/8", "center": [28.99, 119.85], "zoom": 9, "color": "#5B4B2A", "hotels": [{"name": "World Trade Hotel Jinhua", "cn": "金华世贸大饭店", "rating": "4.7★ (3)", "tel": "+86 579 8258 8882", "lat": 29.111248, "lng": 119.653694, "pick": 1, "note": "Khách review: 5 phút đi bộ ra trung tâm, 5 PHÚT TAXI RA GA CAO TỐC — đúng cái cần cho sáng ngày 9 đi tàu Thượng Hải. Giường to, phục vụ tốt.", "warn": "Toà nhà cũ."}, {"name": "International Landison Plaza Hotel Jinhua", "cn": "金华国际雷迪森广场酒店", "rating": "4.8★ (6)", "tel": "+86 151 5720 9038", "lat": 29.0993741, "lng": 119.6527464, "pick": 0, "note": "Nội thất đẹp, buffet sáng được khen 'divine'. Ngay trung tâm, tối vẫn đông người, có Mixue và Luckin gần.", "warn": ""}, {"name": "GreenTree Inn Jinhua", "cn": "格林豪泰·金华", "rating": "chưa đủ đánh giá", "tel": "+86 579 8350 5998", "lat": 29.108895, "lng": 119.636822, "pick": 0, "note": "Phương án tiết kiệm nhất, chuỗi GreenTree phổ biến khắp TQ.", "warn": "Chưa có đánh giá trên Google."}], "places": [{"name": "Ngũ Kim Thành Vĩnh Khang", "cn": "中国科技五金城", "lat": 28.89352, "lng": 120.045071, "cat": "🔧", "rating": "5.0★", "day": "N8 cả ngày", "note": "THỦ ĐÔ DỤNG CỤ ĐIỆN CẦM TAY CỦA TRUNG QUỐC — chính xác nghề của anh. Đây là nơi các nhà máy bán tại Nghĩa Ô đặt xưởng. Đi cả ngày, không cắt.", "acc": "chắc", "idx": 0}, {"name": "Ga Kim Hoa", "cn": "金华站", "lat": 29.08, "lng": 119.647, "cat": "🚄", "rating": "—", "day": "N9 sáng", "note": "Ga cao tốc trên tuyến Thượng Hải–Côn Minh. Tàu G đi Thượng Hải Hồng Kiều ~2h. Lý do ngủ Kim Hoa thay vì Vĩnh Khang.", "acc": "đoán vị trí", "idx": 1}]}, {"key": "g7", "metro": true, "label": "Thượng Hải", "cn": "上海", "days": "Ngày 9–10 · 8–9/8", "center": [31.236, 121.487], "zoom": 13, "color": "#1F3B57", "hotels": [{"name": "Holiday Inn Shanghai Nanjing Road", "cn": "上海南京路假日酒店", "rating": "4.5★ (326)", "tel": "+86 21 5168 8330", "lat": 31.234361, "lng": 121.479624, "pick": 1, "note": "Điểm cao nhất + nhiều đánh giá nhất khu Nam Kinh Lộ. Phòng đủ rộng cho gia đình, nhân viên nói tiếng Anh. 10 phút đi bộ ra Nam Kinh Lộ, 10 phút ra metro.", "warn": "Giá thuộc nhóm cao."}, {"name": "Grand Central Hotel Shanghai", "cn": "上海central大酒店", "rating": "4.2★ (393)", "tel": "+86 21 5353 8888", "lat": 31.2352384, "lng": 121.4813856, "pick": 0, "note": "Phòng RẤT rộng, có bồn tắm và buồng tắm riêng, view skyline ban đêm. Nhân viên giúp nhận hàng Taobao và đồ ăn giao.", "warn": "Khách review buffet sáng 180 tệ không đáng — đặt phòng không kèm ăn sáng."}, {"name": "Yitel Premium Zhejiang Middle Road", "cn": "和颐至尊·浙江中路", "rating": "4.5★ (103)", "tel": "+86 21 5569 6688", "lat": 31.235718, "lng": 121.478035, "pick": 0, "note": "Toà nhà di sản thập niên 1920 đã cải tạo. MÁY GIẶT MIỄN PHÍ, có ghế massage trong phòng. Sát Nam Kinh Lộ.", "warn": "Wifi chậm, phòng hơi nhỏ, tầng cao phải đi bộ thêm cầu thang."}], "places": [{"name": "The Bund", "cn": "外滩", "lat": 31.2403, "lng": 121.4906, "cat": "🌉", "rating": "4.8★", "day": "N9 tối", "note": "Bến Hoàng Phố. Đi tối để thấy đèn skyline Phố Đông. Đi bộ được từ cả 3 khách sạn.", "acc": "chắc", "idx": 0}, {"name": "Dự Viên · Miếu Thành Hoàng", "cn": "豫园·城隍庙", "lat": 31.2272, "lng": 121.4921, "cat": "🏯", "rating": "4.5★", "day": "N10 chiều", "note": "MIẾU THÀNH HOÀNG VÀ DỰ VIÊN LÀ CÙNG MỘT KHU — cạnh nhau, cùng với Dự Viên Thương Thành 豫园商城 là cụm ăn uống mua sắm nhộn nhịp nhất Thượng Hải. Anh không cần đổi gì.", "acc": "chắc", "idx": 1}, {"name": "Shanghai Tower", "cn": "上海中心大厦", "lat": 31.2335, "lng": 121.5056, "cat": "🏙", "rating": "4.6★", "day": "N10 sáng", "note": "Toà cao nhất TQ, đài quan sát tầng 118. Đi buổi sáng để tránh mây mù buổi chiều mùa hè.", "acc": "chắc", "idx": 2}, {"name": "Chợ Thất Phố Lộ", "cn": "七浦路服装市场", "lat": 31.245077, "lng": 121.4771, "cat": "👕", "rating": "4.2★", "day": "N10 chiều", "note": "THÊM THEO Ý ANH — chợ quần áo sỉ lớn nhất Thượng Hải. CẢNH BÁO từ review: ngay cửa metro có nhiều 'cò' đeo bám dẫn đi shop ăn hoa hồng, và họ chào hàng túi nhái. Cứ đi thẳng, đừng theo ai.", "acc": "chắc", "idx": 3}]}, {"key": "g8", "metro": true, "label": "Lạc Dương", "cn": "洛阳", "days": "Ngày 11 · 10/8", "center": [34.62, 112.45], "zoom": 11, "color": "#7B1C1C", "hotels": [{"name": "Christian's Hotel", "cn": "克里斯汀酒店", "rating": "4.9★ (25)", "tel": "+86 379 6326 6666", "lat": 34.671511, "lng": 112.433875, "pick": 1, "note": "LỰA CHỌN SỐ 1 RÕ RÀNG. Điểm 4.9. ĐƯA ĐÓN GA MIỄN PHÍ cả hai chiều (quan trọng vì ga Long Môn cách trung tâm ~20km). Phòng theo chủ đề TRIỀU ĐẠI — đúng gu anh. Có review: khách sạn tự thu xếp xe đi Thiếu Lâm, tài xế còn chuẩn bị nước. Một gia đình 6 người đã ở 3 đêm và khen hết lời.", "warn": ""}, {"name": "Holiday Inn Express Luoyang City Center", "cn": "智选假日酒店·洛阳市区", "rating": "4.0★ (67)", "tel": "+86 379 6995 8888", "lat": 34.618362, "lng": 112.4394, "pick": 0, "note": "Cửa metro ngay trước khách sạn, gần trung tâm thương mại. Phòng rộng, ăn sáng đủ dùng.", "warn": "Khách phản ánh mùi thuốc lá lọt phòng. Không có tủ lạnh trong phòng."}, {"name": "Hilton Garden Inn Luoyang Kaiyuan Avenue", "cn": "洛阳开元大道希尔顿花园", "rating": "5.0★ (3)", "tel": "tra trên Trip.com", "lat": 34.616861, "lng": 112.441556, "pick": 0, "note": "XE ĐƯA ĐÓN GA CAO TỐC MIỄN PHÍ — phải đặt trước 1 ngày. Phòng sạch hiện đại, ăn sáng nhiều món.", "warn": "Không ở trung tâm — 15 phút taxi. Chỉ 3 đánh giá."}], "places": [{"name": "Quan Lâm", "cn": "关林", "lat": 34.5754, "lng": 112.4646, "cat": "⚔️", "rating": "4.0★", "day": "N12 sáng", "note": "MỘ THỦ CẤP QUAN THÁNH ĐẾ QUÂN — mục tiêu hành hương chính của chuyến. Từ ga Long Môn có bus 76, 998, 808. LƯU Ý: toạ độ trong file cũ của anh bị lệch ~4km lên phía bắc, tôi đã sửa.", "acc": "khá chắc", "idx": 0}, {"name": "Long Môn Thạch Quật", "cn": "龙门石窟", "lat": 34.5594987, "lng": 112.4678779, "cat": "🗿", "rating": "4.7★", "day": "N12 sáng", "note": "DI SẢN UNESCO — hoàn toàn thiếu trong file cũ. Hơn 100.000 tượng Phật khắc vào vách đá. Mở 8:00–17:30 mọi ngày. CÁCH QUAN LÂM CHỈ ~2KM — đi liền một buổi. Khách review: đặt vé trước, đi ngày thường, tránh mưa vì rất đông.", "acc": "chắc", "idx": 1}, {"name": "Ga Lạc Dương Long Môn", "cn": "洛阳龙门站", "lat": 34.5822, "lng": 112.4735, "cat": "🚄", "rating": "—", "day": "N11 chiều", "note": "Ga cao tốc, cách trung tâm ~20km. Cạnh ga có bến xe khách Long Môn đi THẲNG Thiếu Lâm: 09:00 / 10:30 / 14:30 / 16:50, ~35 tệ, 1–1,5h.", "acc": "đoán vị trí", "idx": 2}, {"name": "Phố cổ Lạc Dương", "cn": "洛阳古城", "lat": 34.6845, "lng": 112.478, "cat": "🏮", "rating": "4.4★", "day": "N11 tối", "note": "Phố cổ đi bộ, ăn tối. Gần Christian's Hotel.", "acc": "đoán vị trí", "idx": 3}]}, {"key": "g9", "metro": false, "label": "Đăng Phong · Thiếu Lâm", "cn": "登封·少林", "days": "Ngày 12 · 11/8", "center": [34.505, 112.95], "zoom": 12, "color": "#4A6B3A", "hotels": [{"name": "Zen International Hotel", "cn": "禅国际酒店", "rating": "4.3★ (4)", "tel": "+86 371 6274 5678", "lat": 34.5103848, "lng": 112.9475319, "pick": 1, "note": "GẦN CỔNG THIẾU LÂM NHẤT — khách review 'chỉ vài bước tới khu Thiếu Lâm'. Đây là lý do ngủ ở đây: sáng ngày 13 vào chùa lúc 8h trước khi khách đổ về.", "warn": "Phòng có thể sạch hơn được. Chỉ 4 đánh giá."}, {"name": "Shaoshi Shanzhai Inns And Hotel", "cn": "少室山寨酒店", "rating": "4.2★ (125)", "tel": "+86 371 6274 6888", "lat": 34.511623, "lng": 112.94247, "pick": 0, "note": "125 đánh giá — dữ liệu đáng tin nhất ở Đăng Phong. Phía đông Thiếu Lâm, có show võ nhỏ, ăn sáng buffet.", "warn": "Nhà hàng nhỏ, có thể phải ngồi ghép bàn. Không có tủ lạnh. Nhân viên ít tiếng Anh."}, {"name": "Chanwu Hotel Dengfeng", "cn": "禅武酒店·登封", "rating": "4.5★ (46)", "tel": "+86 371 6280 8888", "lat": 34.471573, "lng": 113.01032, "pick": 0, "note": "CÓ NHÀ HÁT VÕ THUẬT biểu diễn nhiều buổi/tuần — xem ngay trong khách sạn. Nhà hàng phục vụ cả món Tây, phù hợp trẻ nhỏ khó ăn.", "warn": "Ở thành phố Đăng Phong, CÁCH THIẾU LÂM ~13km — sáng phải đi xe. Có review về chất lượng nước."}], "places": [{"name": "Thiếu Lâm Tự", "cn": "少林寺", "lat": 34.5075, "lng": 112.9355, "cat": "🥋", "rating": "4.7★", "day": "N13 sáng sớm", "note": "Tổ đình Thiền tông & Kung Fu. Biểu diễn võ thuật khoảng 9:30. Đi lúc 8h khi mở cửa, trước khi đoàn khách đổ về.", "acc": "chắc", "idx": 0}, {"name": "Tháp Lâm", "cn": "塔林", "lat": 34.5074, "lng": 112.93, "cat": "🗼", "rating": "4.6★", "day": "N13 sáng", "note": "Rừng tháp mộ các vị trụ trì — ngay cạnh chùa, đi cùng một lượt.", "acc": "khá chắc", "idx": 1}]}, {"key": "g10", "metro": true, "label": "Bắc Kinh", "cn": "北京", "days": "Ngày 13–15 · 12–14/8", "center": [39.95, 116.4], "zoom": 11, "color": "#2E2A5A", "hotels": [{"name": "Hilton Beijing Wangfujing", "cn": "北京王府井希尔顿", "rating": "4.4★ (382)", "tel": "+86 10 5812 8888", "lat": 39.9151125, "lng": 116.4135558, "pick": 1, "note": "382 đánh giá, thương hiệu Hilton — an toàn nhất cho 3 đêm cuối. Có review đặt PHÒNG THÔNG NHAU (connecting rooms) để tiện chăm người lớn tuổi/trẻ nhỏ — rất phù hợp nhà 5 người. Concierge giúp đặt tour Trường Thành và làm bữa sáng sớm mang đi.", "warn": "Giá cao nhất trong 3 lựa chọn."}, {"name": "Crystal Orange Hotel Wangfujing", "cn": "桔子水晶·王府井", "rating": "4.3★ (29)", "tel": "+86 10 6528 1101", "lat": 39.915363, "lng": 116.410164, "pick": 0, "note": "Ngay trước cửa metro. CÓ PHÒNG GIẶT MIỄN PHÍ. Giá chỉ một phần nhỏ so với khách sạn quốc tế cùng khu.", "warn": "QUAN TRỌNG: khách review vị trí trên Google Maps bị lệch — khách sạn thật nằm SAU nhà thờ St. Joseph. Và phòng gia đình khá nhỏ cho 3 người lớn — phải nói rõ số người khi đặt."}, {"name": "Coffizz Hotel Beijing", "cn": "北京咖啡时光酒店", "rating": "4.5★ (19)", "tel": "+86 173 1902 8554", "lat": 39.9144, "lng": 116.412036, "pick": 0, "note": "3 phút đi bộ ra phố Wangfujing, 300m tới metro Jinyu Hutong. PHÒNG GIẶT MIỄN PHÍ. Lễ tân nói tiếng Anh, được khen nhiệt tình.", "warn": "Khách sạn nhỏ, đồ dùng trong phòng ở mức cơ bản."}], "places": [{"name": "Tử Cấm Thành", "cn": "故宫", "lat": 39.9168, "lng": 116.3972, "cat": "🏯", "rating": "4.6★", "day": "N14 sáng", "note": "ĐÓNG THỨ HAI. Ngày 13/8 là THỨ NĂM nên mở. Vé mở bán 6/8 lúc 20:00 giờ Bắc Kinh = 19:00 giờ VN, HẾT TRONG VÀI PHÚT. Vào cổng Ngọ Môn 午门 phía nam, ra cổng Thần Vũ 神武门 phía bắc. Mang HỘ CHIẾU GỐC. Không mang bình nước quá 300ml.", "acc": "chắc", "idx": 0}, {"name": "Thiên An Môn", "cn": "天安门", "lat": 39.9074, "lng": 116.3912, "cat": "🏛", "rating": "4.6★", "day": "N14 sáng", "note": "LƯU Ý: quảng trường Thiên An Môn cũng cần đặt chỗ riêng để vào. Có thể vòng qua cổng Đông Hoa để tránh hàng chờ quảng trường.", "acc": "khá chắc", "idx": 1}, {"name": "Công viên Cảnh Sơn", "cn": "景山公园", "lat": 39.9250988, "lng": 116.3968433, "cat": "⛰", "rating": "4.6★", "day": "N14 chiều", "note": "Ra cổng bắc Tử Cấm Thành, sang đường là tới. Leo 15 phút lên đỉnh — VIEW TOÀN CẢNH TỬ CẤM THÀNH đẹp nhất Bắc Kinh, vé rất rẻ. Trả bằng WeChat/Alipay tại cổng.", "acc": "chắc", "idx": 2}, {"name": "Trường Thành Mộ Điền Dụ", "cn": "慕田峪长城", "lat": 40.4319, "lng": 116.5704, "cat": "🧱", "rating": "4.8★", "day": "N15 cả ngày", "note": "Cách trung tâm ~75km, 1,5–2h xe MỖI CHIỀU. Đã DỜI TỪ NGÀY 16 SANG NGÀY 15 để không đè lên ngày bay về. Lên bằng cáp treo, XUỐNG BẰNG XE TRƯỢT ỐNG — trẻ con thích nhất chuyến.", "acc": "chắc", "idx": 3}, {"name": "Hutong · Hậu Hải", "cn": "胡同·后海", "lat": 39.94, "lng": 116.383, "cat": "🏮", "rating": "4.5★", "day": "N16 sáng", "note": "Ngõ hẻm cổ + hồ. Có thuyền, mát, đi nhẹ — hợp buổi sáng ngày bay về.", "acc": "khá chắc", "idx": 4}, {"name": "Di Hòa Viên — ĐÃ CẮT", "cn": "颐和园", "lat": 39.9999, "lng": 116.2755, "cat": "🌸", "rating": "4.6★", "day": "cắt", "note": "CẮT KHỎI LỊCH 16 NGÀY: quá rộng, nắng 35°C, nửa ngày cuối không đi nổi với trẻ nhỏ. ĐÂY LÀ ĐIỂM GIÃN — nếu anh kéo dài thêm 1 ngày ở Bắc Kinh thì thêm lại điểm này.", "acc": "chắc", "idx": 5}]}], fullRoute=[[23.122, 113.262], [22.5445, 114.0855], [30.24, 120.172], [29.332, 120.0985], [29.162, 120.31], [28.89352, 120.045071], [31.236, 121.487], [34.5754, 112.4646], [34.5075, 112.9355], [39.9168, 116.3972]], clusters=[{"key": "gz", "nextLeg": 1, "badge": "1", "title": "Quảng Châu", "cn": "广州", "nights": "2 đêm", "days": [{"n": 1, "date": "31/7 · Thứ Sáu", "act": "Bay đêm 30/7 tới <b>01:30</b>. <b>Ngủ tới trưa</b> — không xếp gì buổi sáng. <b>16h</b> Trần Gia Từ <cn>陈家祠</cn> → Sa Diện <cn>沙面</cn>. <b>19h30</b> Tháp Quảng Châu <cn>广州塔</cn> lúc lên đèn.", "meta": "✈️ VJ3908 · SGN T2 21:45 → CAN T3 01:30", "warn": "Đặt phòng theo ngày <b>30/7</b>, không phải 31/7. Hoặc gọi khách sạn báo nhận phòng lúc 2–3h sáng. Đây là bẫy làm mất phòng."}, {"n": 2, "date": "1/8 · Thứ Bảy", "act": "<b>7h</b> chợ Thập Tam Hàng <cn>十三行</cn> + Nhất Đức Lộ <cn>一德路</cn> (cách nhau 600m, đi bộ). <b>11h30</b> ăn trưa, <b>về phòng nghỉ</b>. <b>15h</b> chợ Bạch Mã <cn>白马</cn>.", "meta": "🚇 Metro Line 1/2 + taxi ngắn", "warn": "Thứ Bảy chợ sỉ hoạt động yếu hơn ngày thường. Thập Tam Hàng đóng ~15h nên buổi sáng là bắt buộc."}]}, {"key": "sz", "nextLeg": 2, "badge": "2", "title": "Thâm Quyến", "cn": "深圳", "nights": "1 đêm", "days": [{"n": 3, "date": "2/8 · Chủ Nhật", "act": "<b>9h</b> tàu cao tốc Quảng Châu → Thâm Quyến (~30 phút). <b>11h</b> nhận phòng Phúc Điền. <b>14h–17h</b> chợ Huaqiangbei <cn>华强北</cn> — trong nhà, có điều hòa. <b>19h30</b> Talent Park <cn>人才公园</cn> xem drone show.", "meta": "🚄 Quảng Châu Nam 广州南站 → Thâm Quyến Phúc Điền 深圳福田站", "warn": "MUA SẠC DỰ PHÒNG CÓ NHÃN CCC Ở HUAQIANGBEI HÔM NAY — bắt buộc trước chặng bay nội địa mai.<br><br><b>Cân nhắc CẮT Talent Park.</b> Sau khi đo đường bộ thật: chỗ này cách khách sạn <b>21 km</b>, tối đi về là 42 km và về khuya, rồi sáng mai lại 18 km đi DJI trước khi ra sân bay. Với trẻ nhỏ thì nặng. Chợ Huaqiangbei chỉ cách <b>790 m — đi bộ</b>, nên phần quan trọng nhất của ngày vẫn giữ nguyên."}]}, {"key": "hz", "nextLeg": 3, "badge": "3", "title": "Hàng Châu", "cn": "杭州", "nights": "1 đêm", "days": [{"n": 4, "date": "3/8 · Thứ Hai", "act": "<b>9h</b> DJI OCT Harbour <cn>大疆</cn> → <b>10h30</b> Huawei MixC <cn>华为</cn>. <b>12h</b> ăn rồi ra sân bay. Bay Thâm Quyến → Hàng Châu. <b>16h</b> Miếu Nhạc Phi <cn>岳王庙</cn>. <b>Tối</b> Hà Phường <cn>河坊街</cn> + Nam Tống Ngự Nhai <cn>南宋御街</cn>.", "meta": "✈️ SZX → HGH ~2h05 · sân bay Hàng Châu cách Tây Hồ ~30km/45ph", "warn": "Miếu Nhạc Phi đóng khoảng 17h30 và CHỈ NHẬN WECHAT PAY (không Alipay). Nếu chuyến bay trễ thì bỏ Nhạc Phi, dồn hết vào phố cổ buổi tối."}]}, {"key": "yw", "nextLeg": 4, "badge": "4", "title": "Nghĩa Ô", "cn": "义乌", "nights": "1 đêm", "days": [{"n": 5, "date": "4/8 · Thứ Ba", "act": "<b>8h30</b> tàu Hàng Châu Đông → Nghĩa Ô (~40–50 phút). <b>10h–17h chợ Nghĩa Ô cả ngày</b>. Ưu tiên <b>Khu 2 tầng 2</b>: ngũ kim, dụng cụ cầm tay, đồ điện. Còn sức thì Khu 1 và Khu 4.", "meta": "🚄 杭州东站 → 义乌站 · rồi taxi ~10km vào chợ", "warn": "Chợ đóng 17h, không có ngoại lệ. Thứ Ba là ngày tốt — chủ gian có mặt đầy đủ."}]}, {"key": "hd", "nextLeg": 5, "badge": "5", "title": "Hoành Điếm", "cn": "横店", "nights": "2 đêm", "days": [{"n": 6, "date": "5/8 · Thứ Tư", "act": "<b>8h</b> xe Nghĩa Ô → Hoành Điếm (~50 phút), nhận phòng. Nghỉ trưa. <b>15h</b> <b>Quảng Châu Nhai · Hương Cảng Nhai</b> <cn>广州街·香港街</cn> — Bến Thượng Hải cổ, mở tới 20h. <b>Tối</b> Mộng Huyễn Cốc <cn>梦幻谷</cn> xem show mưa bão ~19:50.", "meta": "🚗 Xe riêng/Didi ~40km · trong khu dùng bus tuyến A/B 1–2 tệ, 15 phút/chuyến", "warn": "Mua LIÊN VÉ (3 hoặc 5 điểm + Mộng Huyễn Cốc) chứ đừng mua lẻ — hiệu lực 2–3 ngày, rẻ hơn nhiều. Trẻ dưới 1,2m miễn vé."}, {"n": 7, "date": "6/8 · Thứ Năm", "act": "<b>8h</b> <b>Minh Thanh Cung Uyển</b> <cn>明清宫苑</cn> — triều Minh & Thanh, bản sao Tử Cấm Thành. Khu lớn nhất nên đi buổi sáng mát. Nghỉ trưa. <b>15h</b> <b>Tần Vương Cung</b> <cn>秦王宫</cn> — triều Tần & Hán, có tàu lượn 4D.", "meta": "🚌 Bus nội khu tuyến A/B hoặc Didi", "warn": "KHÔNG CÓ KHU TRIỀU ĐƯỜNG RIÊNG ở Hoành Điếm. Phim Đường quay ké tại hai khu này. Muốn kiến trúc Đường đúng nghĩa phải đi Tây An — không có trong lộ trình."}]}, {"key": "yk", "nextLeg": 7, "badge": "6", "title": "Vĩnh Khang · Kim Hoa", "cn": "永康·金华", "nights": "1 đêm", "days": [{"n": 8, "date": "7/8 · Thứ Sáu", "act": "<b>8h</b> xe Hoành Điếm → Vĩnh Khang (~1h). <b>9h30–14h</b> <b>Ngũ Kim Thành</b> <cn>中国科技五金城</cn> — thủ đô dụng cụ điện cầm tay TQ. <b>15h</b> xe → Kim Hoa (~50 phút), ngủ gần ga.", "meta": "🚗 Xe riêng cả ngày (thuê theo ngày rẻ hơn 2 chuyến lẻ)", "warn": "Ngủ Kim Hoa chứ không ngủ Vĩnh Khang, để sáng ngày 9 ra ga cao tốc chỉ 5 phút taxi."}]}, {"key": "sh", "nextLeg": 8, "badge": "7", "title": "Thượng Hải", "cn": "上海", "nights": "2 đêm", "days": [{"n": 9, "date": "8/8 · Thứ Bảy", "act": "<b>9h</b> tàu Kim Hoa → Thượng Hải Hồng Kiều (~2h). Chiều nhận phòng, <b>nghỉ</b>. <b>18h30</b> The Bund <cn>外滩</cn> + Nam Kinh Lộ <cn>南京路</cn>.", "meta": "🚄 金华站 → 上海虹桥站 ~2h", "warn": ""}, {"n": 10, "date": "9/8 · Chủ Nhật", "act": "<b>9h30</b> Shanghai Tower <cn>上海中心</cn> tầng 118. Nghỉ trưa. <b>15h30</b> <b>Dự Viên + Miếu Thành Hoàng</b> <cn>豫园·城隍庙</cn> — cùng một khu. Sau đó <b>chợ Thất Phố Lộ</b> <cn>七浦路</cn>.", "meta": "🚇 Metro nội đô", "warn": "Ở Thất Phố Lộ có 'cò' đeo bám ngay cửa metro, dẫn đi shop ăn hoa hồng và chào túi nhái. Đi thẳng, không theo ai."}]}, {"key": "ly", "nextLeg": 9, "badge": "8", "title": "Lạc Dương", "cn": "洛阳", "nights": "1 đêm", "days": [{"n": 11, "date": "10/8 · Thứ Hai", "act": "Tàu G Thượng Hải Hồng Kiều → Lạc Dương Long Môn, chọn chuyến khởi hành <b>9–10h</b>, tới 15–16h. Nhận phòng. <b>Tối</b> phố cổ Lạc Dương <cn>洛阳古城</cn>.", "meta": "🚄 上海虹桥站 → 洛阳龙门站 · 5h26 (nhanh nhất) đến 7h30", "warn": "File cũ của anh ghi '5h30' — đó là chuyến NHANH NHẤT duy nhất. Đa số chuyến 6h+. Chọn ghế Nhất đẳng 一等座 hoặc Thương gia 商务座 cho chặng dài này. Ga Long Môn cách trung tâm ~20km — chọn khách sạn có đưa đón ga."}, {"n": 12, "date": "11/8 · Thứ Ba", "act": "<b>8h</b> <b>Quan Lâm</b> <cn>关林</cn> — mộ thủ cấp Quan Thánh Đế Quân. <b>10h30</b> <b>Long Môn Thạch Quật</b> <cn>龙门石窟</cn> — di sản UNESCO, cách Quan Lâm chỉ ~2km. <b>15h</b> xe → Đăng Phong (~1,5h).", "meta": "🚗 Xe riêng cả ngày · hoặc xe khách từ ga Long Môn đi Thiếu Lâm 14:30 / 16:50 (~35 tệ)", "warn": "Long Môn Thạch Quật đi bộ nhiều dọc bờ sông Y — đội mũ, mang nước. Đặt vé trước."}]}, {"key": "df", "nextLeg": 10, "badge": "9", "title": "Đăng Phong · Thiếu Lâm", "cn": "登封·少林", "nights": "1 đêm", "days": [{"n": 13, "date": "12/8 · Thứ Tư", "act": "<b>8h</b> <b>Thiếu Lâm Tự</b> <cn>少林寺</cn> ngay khi mở cửa + Tháp Lâm <cn>塔林</cn>. Biểu diễn Kung Fu ~9:30. <b>12h</b> xe → Trịnh Châu Đông (~1,5h). Tàu G ~15h30 → Bắc Kinh Tây, tới ~18h.", "meta": "🚗 登封 → 郑州东站 · 🚄 郑州东站 → 北京西站 ~2,5h", "warn": "Đây là ngày di chuyển dài nhất. Sáng phải đúng giờ. Đặt vé tàu Trịnh Châu → Bắc Kinh TRƯỚC, đừng mua tại ga."}]}, {"key": "bj", "nextLeg": 11, "badge": "10", "title": "Bắc Kinh", "cn": "北京", "nights": "3 đêm", "days": [{"n": 14, "date": "13/8 · Thứ Năm", "act": "<b>8:30</b> <b>Tử Cấm Thành</b> <cn>故宫</cn> — vào cổng Ngọ Môn, ra cổng Bắc trước 12h. Nghỉ trưa dài. <b>17h</b> <b>Cảnh Sơn</b> <cn>景山</cn> ngắm toàn cảnh lúc hoàng hôn. <b>Tối</b> Wangfujing <cn>王府井</cn>.", "meta": "🚇 Đi bộ + metro", "warn": "VÉ TỬ CẤM THÀNH: mở bán 6/8 lúc 19:00 giờ VN, hết trong vài phút. Lưu sẵn thông tin hộ chiếu 5 người vào mục Frequent Contacts của WeChat trước 18:55. Mang HỘ CHIẾU GỐC, bản chụp không được chấp nhận."}, {"n": 15, "date": "14/8 · Thứ Sáu", "act": "<b>6h30</b> xe riêng → <b>Trường Thành Mộ Điền Dụ</b> <cn>慕田峪长城</cn>. Lên cáp treo, xuống <b>xe trượt ống</b>. Về khách sạn ~16h, nghỉ.", "meta": "🚗 Xe riêng cả ngày ~75km mỗi chiều, 1,5–2h", "warn": "Đã dời từ ngày 16 sang đây. Nhờ khách sạn đặt xe riêng và xin bữa sáng mang đi (concierge Hilton Wangfujing có làm việc này theo review khách)."}, {"n": 16, "date": "15/8 · Thứ Bảy", "act": "Buổi sáng nhẹ: <b>Hutong · Hậu Hải</b> <cn>胡同·后海</cn> — có thuyền, mát, đi bộ ít. Trả phòng, ăn trưa, <b>ra sân bay</b>.", "meta": "✈️ Bắc Kinh → SGN — CHƯA ĐẶT VÉ", "warn": "CHƯA CÓ VÉ VỀ. Xem tab Đặt vé để biết cách xử lý và tại sao nên đặt loại đổi được ngày."}]}], legs=[{"from": "TP.HCM (SGN)", "to": "Quảng Châu (CAN)", "cnfrom": "胡志明市", "cnto": "广州", "km": "~1.100 km", "time": "~2h15", "mode": "✈️ Bay", "detail": "VJ3908, khởi hành <b>30/7 lúc 21:45 từ Nhà ga T2 Tân Sơn Nhất</b>, hạ cánh <b>Nhà ga T3 sân bay Bạch Vân Quảng Châu 白云机场 lúc 01:30</b>. Đã đặt.", "book": "Đã có vé. Việc cần làm: đặt phòng khách sạn theo ngày 30/7 và báo nhận phòng muộn.", "alt": "—", "status": "done"}, {"from": "Quảng Châu", "to": "Thâm Quyến", "cnfrom": "广州", "cnto": "深圳", "km": "~140 km", "time": "~30 phút", "mode": "🚄 Tàu cao tốc G", "detail": "Ga đi <b>Quảng Châu Nam 广州南站</b> (metro Line 2 hoặc 7 tới ga). Ga đến <b>Thâm Quyến Phúc Điền 深圳福田站</b> — ga này nằm ngay dưới khu khách sạn Phúc Điền, không cần đi thêm.", "book": "Trip.com hoặc app 12306. Đặt hạng Nhị đẳng 二等座 là đủ cho 30 phút.", "alt": "Nếu hết vé: đi ga Quảng Châu Đông 广州东站 → Thâm Quyến 深圳站 (Lo Wu), tàu liên thành ~1h10, chạy rất dày.", "status": "todo"}, {"from": "Thâm Quyến", "to": "Hàng Châu", "cnfrom": "深圳", "cnto": "杭州", "km": "~1.050 km", "time": "~2h05 bay", "mode": "✈️ Bay (nên chọn)", "detail": "Bay <b>Thâm Quyến Bảo An SZX 深圳宝安机场</b> → <b>Hàng Châu Tiêu Sơn HGH 杭州萧山机场</b>. Chọn chuyến khởi hành khoảng <b>13:30–14:30</b> để tới Hàng Châu 15:30–16:30, còn kịp Miếu Nhạc Phi. Sân bay Hàng Châu cách Tây Hồ ~30km, taxi ~45 phút.", "book": "Xem tab Đặt vé — có hướng dẫn từng bước, đây là chặng anh chưa từng đặt.", "alt": "Tàu G 深圳北站 → 杭州东站 khoảng 6h. Chậm hơn ~3h nhưng không sợ hoãn do bão và không phải qua an ninh sân bay.", "status": "todo"}, {"from": "Hàng Châu", "to": "Nghĩa Ô", "cnfrom": "杭州", "cnto": "义乌", "km": "~120 km", "time": "~40–50 phút", "mode": "🚄 Tàu cao tốc G", "detail": "<b>Hàng Châu Đông 杭州东站</b> → <b>Nghĩa Ô 义乌站</b>. Từ ga Nghĩa Ô vào chợ khoảng <b>10km, taxi ~25 phút</b> — đừng tưởng ga sát chợ.", "book": "Trip.com hoặc 12306. Chuyến rất dày, đặt chuyến ~8h30.", "alt": "Xe khách, nhưng tàu nhanh và tiện hơn nhiều.", "status": "todo"}, {"from": "Nghĩa Ô", "to": "Hoành Điếm", "cnfrom": "义乌", "cnto": "横店", "km": "~40 km", "time": "~50 phút", "mode": "🚗 Xe riêng / Didi", "detail": "<b>Không có tàu.</b> Đi xe. Nhà 5 người + hành lý nên thuê xe 7 chỗ, đừng gọi 2 xe Didi thường.", "book": "Nhờ khách sạn Nghĩa Ô gọi xe, hoặc gọi Didi trong Alipay chọn loại xe 6–7 chỗ.", "alt": "Xe khách Nghĩa Ô → Đông Dương → Hoành Điếm, nhưng phải đổi xe, không đáng với 5 người.", "status": "todo"}, {"from": "Hoành Điếm", "to": "Vĩnh Khang", "cnfrom": "横店", "cnto": "永康", "km": "~50 km", "time": "~1h", "mode": "🚗 Xe riêng", "detail": "Đường bộ. <b>File cũ của anh ghi 80km — tôi tính lại từ toạ độ chỉ khoảng 40–55km.</b> Nên kiểm lại bằng Amap trước khi thoả giá xe.", "book": "Thuê xe riêng CẢ NGÀY ngày 7/8 (gồm luôn chặng Vĩnh Khang → Kim Hoa buổi chiều) — rẻ hơn thuê 2 chuyến lẻ.", "alt": "—", "status": "todo"}, {"from": "Vĩnh Khang", "to": "Kim Hoa", "cnfrom": "永康", "cnto": "金华", "km": "~50 km", "time": "~50 phút", "mode": "🚗 Xe riêng", "detail": "Chiều ngày 8 sau khi xong Ngũ Kim Thành. Ngủ Kim Hoa để sáng mai ra ga cao tốc chỉ 5 phút.", "book": "Cùng gói xe riêng cả ngày ở trên.", "alt": "—", "status": "todo"}, {"from": "Kim Hoa", "to": "Thượng Hải", "cnfrom": "金华", "cnto": "上海", "km": "~330 km", "time": "~2h", "mode": "🚄 Tàu cao tốc G", "detail": "<b>Ga Kim Hoa 金华站</b> → <b>Thượng Hải Hồng Kiều 上海虹桥站</b>. Tuyến Thượng Hải–Côn Minh, chuyến dày.", "book": "Trip.com hoặc 12306. Đặt chuyến ~9h.", "alt": "Nếu hết vé, đi 义乌站 → 上海虹桥 cũng nhanh nhưng phải quay lại Nghĩa Ô.", "status": "todo"}, {"from": "Thượng Hải", "to": "Lạc Dương", "cnfrom": "上海", "cnto": "洛阳", "km": "~1.500 km đường tàu", "time": "5h26 – 7h30", "mode": "🚄 Tàu cao tốc G — CHẶNG DÀI NHẤT", "detail": "<b>Thượng Hải Hồng Kiều 上海虹桥站</b> → <b>Lạc Dương Long Môn 洛阳龙门站</b>. Khoảng 30 chuyến/ngày. Nhanh nhất 5h26, phần lớn khoảng 6h, chậm nhất 7h30. Ga Long Môn cách trung tâm Lạc Dương <b>~20km</b>.", "book": "Đặt hạng <b>Nhất đẳng 一等座</b> hoặc <b>Thương gia 商务座</b> — chặng 6 tiếng với trẻ nhỏ, ghế rộng đáng tiền. Chọn chuyến khởi hành 9–10h.", "alt": "Bay Hồng Kiều → sân bay Bắc Giao Lạc Dương ~2h, nhưng chỉ ~3 chuyến/ngày và sân bay cách trung tâm 17km. Tàu vẫn tiện hơn.", "status": "todo"}, {"from": "Lạc Dương", "to": "Đăng Phong (Thiếu Lâm)", "cnfrom": "洛阳", "cnto": "登封", "km": "~80 km", "time": "~1,5h", "mode": "🚗 Xe riêng", "detail": "<b>Không có tàu tới Đăng Phong.</b> Chỉ đường bộ.", "book": "Nhờ khách sạn Lạc Dương thu xếp (Christian's Hotel có làm việc này theo review khách).", "alt": "<b>Xe khách từ bến cạnh ga Long Môn đi thẳng Thiếu Lâm:</b> 09:00 / 10:30 / 14:30 / 16:50, khoảng 35 tệ/người, 1–1,5h. Rẻ nhưng cố định giờ.", "status": "todo"}, {"from": "Đăng Phong", "to": "Bắc Kinh", "cnfrom": "登封", "cnto": "北京", "km": "~80 km xe + ~700 km tàu", "time": "~1,5h + ~2,5h", "mode": "🚗 Xe + 🚄 Tàu G", "detail": "Xe Đăng Phong → <b>Trịnh Châu Đông 郑州东站</b> (~1,5h). Rồi tàu G → <b>Bắc Kinh Tây 北京西站</b> (~2,5h). Từ Bắc Kinh Tây về Wangfujing bằng metro hoặc Didi ~30 phút.", "book": "Đặt vé tàu Trịnh Châu Đông → Bắc Kinh TRƯỚC, chọn chuyến ~15:30. Xe nhờ khách sạn Đăng Phong.", "alt": "Có tàu G từ 洛阳龙门站 đi Bắc Kinh trực tiếp — nhưng như vậy phải quay lại Lạc Dương, mất thêm 1,5h.", "status": "todo"}, {"from": "Bắc Kinh", "to": "TP.HCM (SGN)", "cnfrom": "北京", "cnto": "胡志明市", "km": "~2.900 km", "time": "~4–5h", "mode": "✈️ Bay — CHƯA ĐẶT", "detail": "Ngày 15/8. Chọn chuyến khởi hành <b>sau 17:00</b> để buổi sáng còn đi Hậu Hải thoải mái.", "book": "<b>Đặt loại vé CHO ĐỔI NGÀY.</b> Visa lưu trú 30 ngày (nhập 31/7 → được ở tới khoảng 29/8) nên anh có quyền kéo dài, nhưng đừng để trống không đặt: cao điểm hè, sát ngày giá gấp 2–3 lần.", "alt": "Bay từ Bắc Kinh có Vietjet, Vietnam Airlines, China Southern (nối chuyến Quảng Châu). Nối chuyến rẻ hơn nhưng thêm 3–4h — với trẻ nhỏ sau 16 ngày thì nên bay thẳng.", "status": "urgent"}],
+    countdown=[{"when": "HÔM NAY 27/7", "pri": "1", "task": "Đặt <b>15 đêm khách sạn</b> — chọn loại <b>huỷ miễn phí</b>", "why": "Cao điểm nghỉ hè. Huỷ miễn phí nên không có rủi ro mất tiền."}, {"when": "HÔM NAY 27/7", "pri": "1", "task": "Đặt <b>vé tàu các chặng đã mở bán</b>", "why": "Đổi chuyến cùng ngày miễn phí, hoàn trước 8 ngày miễn phí. Không đặt mới là rủi ro."}, {"when": "HÔM NAY 27/7", "pri": "1", "task": "Quyết: <b>bay hay đi tàu chặng Thâm Quyến → Hàng Châu</b>", "why": "Bay nhanh hơn 3h nhưng vé rẻ không đổi được và sợ bão. Tàu linh hoạt hơn."}, {"when": "HÔM NAY 27/7", "pri": "2", "task": "Mua <b>eSIM / bật roaming</b> cho ít nhất 2 điện thoại", "why": "Trong TQ không tải được app. Roaming = Google/Zalo chạy bình thường."}, {"when": "HÔM NAY 27/7", "pri": "2", "task": "Cài <b>Amap, VPN, Google Dịch gói tiếng Trung offline</b>", "why": "App Store Trung Quốc không có VPN."}, {"when": "28–29/7", "pri": "2", "task": "Nạp thẻ vào <b>Alipay và WeChat Pay</b>", "why": "Cần 48–72h để chế độ khách nước ngoài hoạt động ổn."}, {"when": "29/7", "pri": "2", "task": "Bỏ <b>sạc dự phòng</b> và <b>drone</b> ra khỏi hành lý", "why": "Sạc không nhãn CCC bị tịch thu. Drone chưa đăng ký UOM không cất cánh được."}, {"when": "30/7 trước 19:00", "pri": "3", "task": "Ra sân bay T2 cho chuyến 21:45", "why": "Mang bản in giấy + booking + vé tàu."}, {"when": "2/8 tại Thâm Quyến", "pri": "2", "task": "Mua <b>2 sạc dự phòng có nhãn CCC</b> ở Huaqiangbei", "why": "Xiaomi 10.000mAh khoảng 180 tệ, có sẵn nhãn CCC."}, {"when": "6/8 lúc 19:00 giờ VN", "pri": "1", "task": "⏰ <b>ĐẶT VÉ TỬ CẤM THÀNH cho ngày 13/8</b>", "why": "Thứ duy nhất KHÔNG CÓ phương án dự phòng. Mở trước đúng 7 ngày, hết trong vài phút. ĐẶT BÁO THỨC."}, {"when": "6/8 trước 18:55", "pri": "1", "task": "Lưu <b>hộ chiếu 5 người</b> vào Frequent Contacts của WeChat", "why": "Không đủ thời gian điền tay lúc mở bán."}, {"when": "Trước 10/8", "pri": "2", "task": "Đặt <b>vé bay Bắc Kinh → SGN ngày 15/8</b>, loại đổi được ngày", "why": "Bỏ ngỏ là mất tiền chắc: sát ngày giá gấp 2–3 lần."}, {"when": "Ngay trước mỗi chặng", "pri": "3", "task": "Nhờ khách sạn gọi <b>xe riêng</b> cho chặng hôm sau", "why": "Xe riêng KHÔNG cần đặt từ Việt Nam — đây là phần linh hoạt nhất của lịch."}], transit=[{"icon": "🚇", "title": "Đi metro bằng mã QR trong Alipay", "body": "Mở <b>Alipay</b> → tìm mục <b>Transport 出行</b> → chọn <b>Metro / 地铁</b> → chọn thành phố đang ở → hiện mã QR. <b>Quét mã ở cửa soát vé lúc vào và lúc ra.</b> Tiền tự trừ từ thẻ đã liên kết. Dùng được ở Quảng Châu, Thâm Quyến, Hàng Châu, Thượng Hải, Bắc Kinh, Lạc Dương. <b>Đây là cách dễ nhất, không cần mua thẻ, không cần tiền mặt.</b>", "tip": "Mỗi thành phố là một mã riêng — phải chọn đúng thành phố, đừng dùng mã Thượng Hải ở Bắc Kinh."}, {"icon": "🚖", "title": "Gọi xe DiDi ngay trong Alipay", "body": "Không cần tải app DiDi riêng. Mở <b>Alipay</b> → <b>Transport 出行</b> → <b>DiDi 滴滴出行</b>. Nhập điểm đến (gõ tiếng Anh hoặc dán chữ Hán). Chọn loại xe — nhà 5 người chọn <b>xe 6–7 chỗ</b>, đừng gọi 2 xe thường vì dễ mất nhau.", "tip": "Dán tên địa điểm bằng chữ Hán vào ô điểm đến — chính xác hơn tiếng Anh rất nhiều. Tab Bản đồ của file này có chữ Hán của mọi điểm, copy được."}, {"icon": "🚄", "title": "Vé tàu cao tốc bằng hộ chiếu", "body": "Đặt trên <b>Trip.com</b> (có tiếng Việt/Anh) hoặc app <b>12306</b> (chính thức, rẻ hơn nhưng khó dùng). Nhập <b>đúng số hộ chiếu và tên như trên hộ chiếu</b>. Vé là vé điện tử. <b>Ra ga đi cửa dành cho hộ chiếu, quét hộ chiếu gốc để vào</b> — có thể có nhân viên kiểm tra tay.", "tip": "Mở bán trước 15 ngày. Đi sớm hơn giờ tàu 40–50 phút vì kiểm tra hộ chiếu chậm hơn người TQ dùng CMND."}, {"icon": "🗺", "title": "Amap thay Google Maps", "body": "Google Maps <b>không dùng được</b> ở Trung Quốc (bị chặn và toạ độ bị lệch). Dùng <b>Amap 高德地图</b> hoặc <b>Baidu Maps</b> — có chế độ tiếng Anh. Nhập điểm đến bằng chữ Hán cho chính xác.", "tip": "Cài trước khi bay. Trong TQ có thể không tải được từ App Store."}, {"icon": "📍", "title": "Chia sẻ vị trí bằng WeChat — KHÔNG dùng Google/Zalo", "body": "Trong khung chat WeChat → dấu <b>+</b> → <b>Location</b> → <b>Share Live Location 位置共享</b>. Cả nhà mở cùng lúc để thấy nhau trên bản đồ. <b>Đây là cách duy nhất chắc chắn hoạt động ở Trung Quốc.</b>", "tip": "Tập dùng thử ở Việt Nam trước khi bay. File cũ của anh ghi dùng Google Maps/Zalo — cái đó sẽ không hoạt động."}, {"icon": "🎫", "title": "Vé điểm tham quan", "body": "Phần lớn điểm ở TQ <b>phải đặt trước, theo tên thật + hộ chiếu</b>, không bán tại cổng. Đặt qua <b>Trip.com</b> hoặc mini program trong WeChat. Tử Cấm Thành đặt trên trang chính thức hoặc mini program <b>故宫博物院观众服务</b>.", "tip": "Trẻ nước ngoài KHÔNG tự động miễn vé Tử Cấm Thành — phải đặt vé riêng theo hộ chiếu từng bé."}, {"icon": "💳", "title": "Tiền mặt vẫn nên có một ít", "body": "Trung Quốc gần như không dùng tiền mặt, nhưng nên mang <b>500–1.000 tệ</b> tiền lẻ cho: chợ sỉ gian nhỏ, xe khách địa phương, vé cổng nhỏ như Cảnh Sơn, và trường hợp điện thoại hết pin.", "tip": "Một số nơi chỉ nhận WeChat Pay, một số chỉ Alipay — ví dụ Miếu Nhạc Phi chỉ nhận WeChat. Có cả hai là an toàn."}], packYes=[{"item": "Laptop", "rule": "XÁCH TAY BẮT BUỘC", "note": "Không được ký gửi vì có pin lithium. Luật quốc tế, không phải quy định riêng TQ."}, {"item": "Máy ảnh + lens", "rule": "XÁCH TAY", "note": "Vừa vì pin, vừa vì giá trị. Không ký gửi."}, {"item": "Pin rời máy ảnh", "rule": "XÁCH TAY BẮT BUỘC", "note": "Ký gửi là CẤM TUYỆT ĐỐI. Bọc băng keo 2 cực hoặc để trong hộp nhựa riêng. Mỗi viên dưới 100Wh."}, {"item": "Thuốc men gia đình", "rule": "Xách tay", "note": "Mang theo đơn thuốc nếu là thuốc kê đơn. Trẻ nhỏ: thuốc hạ sốt, men tiêu hoá, thuốc say tàu xe cho chặng tàu 6 tiếng."}, {"item": "Hộ chiếu gốc + bản photo", "rule": "Xách tay", "note": "Bản photo để trong vali dự phòng. Chụp ảnh lưu trong điện thoại và gửi vào WeChat cho chính mình."}, {"item": "Ổ cắm chuyển + dây sạc nhiều cổng", "rule": "Xách tay", "note": "TQ dùng ổ dẹt 2 chân giống VN nên phần lớn cắm được, nhưng mang 1 ổ cắm nhiều lỗ cho 5 người."}], packNo=[{"item": "🔴 Sạc dự phòng mua ở Việt Nam", "why": "Từ <b>28/6/2025</b>, Cục Hàng không TQ (CAAC) cấm mọi sạc dự phòng <b>không có nhãn CCC (3C)</b> trên toàn bộ chuyến bay nội địa Trung Quốc. Nhãn CE hay UL không thay thế được. Sân bay có bàn kiểm riêng, tịch thu tại chỗ, không thương lượng. Từ <b>1/3/2026</b> hàng mới còn phải có mã QR truy xuất cạnh nhãn 3C.", "fix": "Anh có chặng bay nội địa Thâm Quyến → Hàng Châu ngày 3/8. <b>Đừng mang từ VN. Mua ở Huaqiangbei ngày 2/8</b> — Xiaomi 10.000mAh khoảng 180 tệ, có sẵn nhãn CCC. Dung lượng: dưới 100Wh (~20.000mAh) tự do; 100–160Wh phải xin phép hãng; trên 160Wh cấm.", "acc": "chắc"}, {"item": "🔴 Drone DJI Mini 4 Pro", "why": "Từ <b>1/1/2024</b> TQ bắt đăng ký thực-name <b>mọi drone kể cả dưới 250g</b>. Người nước ngoài đăng ký cần <b>số điện thoại Trung Quốc</b> và xét duyệt <b>2 ngày làm việc</b>. Từ <b>1/5/2026</b> phải kích hoạt qua app <b>UOM</b>, chưa kích hoạt thì drone <b>bị khóa mềm, không cất cánh được</b>. DJI đặc biệt bị bắt buộc — vào TQ là app tự đòi đăng ký. <b>Bắc Kinh cấm bay toàn thành phố</b>, và có nguồn nói từ 1/5/2026 còn phải gửi hải quan khi vào Bắc Kinh — mà anh bay về TỪ Bắc Kinh. Phạt tới <b>50.000 tệ</b>, tịch thu, nặng có thể trục xuất.", "fix": "<b>Để ở nhà.</b> Toàn bộ điểm trong lộ trình đều là vùng cấm hoặc rủi ro cao: trung tâm Quảng Châu, Thâm Quyến gần sân bay, Tây Hồ, Hoành Điếm là phim trường, Thiếu Lâm là chùa, Bắc Kinh cấm hoàn toàn. Thay bằng <b>DJI Osmo Pocket 3</b> hoặc gimbal — mua ở DJI OCT Harbour ngày 3/8 giá gốc.", "acc": "chắc / phần Bắc Kinh cấm mang vào: khá chắc"}, {"item": "Thuốc lá điện tử / vape", "why": "Quy định về vape ở TQ chặt và thay đổi tuỳ nơi, rủi ro bị giữ ở an ninh.", "fix": "Để nhà. Không đáng rủi ro cho chuyến 16 ngày.", "acc": "đoán — tôi không chắc chi tiết, nhưng khuyên tránh"}, {"item": "Thịt, sản phẩm động vật, trái cây tươi, hạt giống", "why": "Kiểm dịch nhập cảnh Trung Quốc cấm hoặc hạn chế các nhóm này.", "fix": "Không mang. Đồ ăn cho trẻ thì mang loại đóng gói công nghiệp còn nguyên nhãn.", "acc": "khá chắc"}, {"item": "Tiền mặt trên 5.000 USD/người", "why": "Vượt mức phải khai báo hải quan.", "fix": "Khai báo nếu mang nhiều, hoặc chia ra và dùng thẻ.", "acc": "đoán — cần kiểm mức chính xác hiện hành"}], packBack=["Hàng mua ở chợ sỉ Quảng Châu / Nghĩa Ô / Vĩnh Khang mang về vượt định mức hành lý miễn thuế thì <b>phải khai hải quan Việt Nam</b>. Anh có công ty nên chuyện này liên quan trực tiếp tới sổ sách — mua nhiều thì nên hỏi TACA trước về đường nhập hàng đúng.", "Nếu mua thiết bị mới còn hộp (Osmo Pocket, drone, máy móc), giữ hoá đơn. Hải quan có thể hỏi.", "Nếu mua drone ở Trung Quốc mang về Việt Nam: Việt Nam quản lý tàu bay không người lái, muốn bay phải xin phép cơ quan có thẩm quyền. Tôi <b>không chắc</b> về thủ tục hiện hành — cần tra trước khi mua.", "Pin lithium mua thêm (sạc dự phòng, pin drone) vẫn phải xách tay ở chặng bay về, không được ký gửi."],
+    network=[{"rank": "⭐ NÊN CHỌN", "name": "eSIM du lịch / roaming quốc tế", "how": "Data đi qua nhà mạng nước ngoài nên <b>không qua tường lửa Trung Quốc</b>. Google, Facebook, Zalo, Claude chạy bình thường, <b>không cần VPN</b>.", "note": "Mua eSIM hoặc bật roaming cho <b>ít nhất 2 điện thoại</b> — của anh và của vợ, để dự phòng lẫn nhau. Đây là cách hợp pháp và ổn định nhất."}, {"rank": "Phương án 2", "name": "VPN", "how": "Cài <b>trước khi bay</b>. App Store Trung Quốc không có VPN nên tới nơi mới cài là muộn.", "note": "Không ổn định bằng roaming, có lúc bị chặn. Chỉ dùng làm dự phòng."}, {"rank": "Chỉ làm số phụ", "name": "SIM Trung Quốc (China Mobile / Unicom)", "how": "Rẻ, data nhiều, nhưng <b>bị tường lửa</b> — không vào được Google/Facebook/Zalo mà không có VPN.", "note": "Có ích ở một chỗ: nếu sau này anh muốn đăng ký drone qua UOM thì cần số điện thoại TQ."}, {"rank": "Không tin được", "name": "Wifi khách sạn", "how": "Cũng đi qua tường lửa.", "note": "Chỉ dùng để tải phim, không dùng để liên lạc."}], apps=[{"name": "WeChat 微信", "use": "Nhắn tin, thanh toán, <b>chia sẻ vị trí trực tiếp</b>, mini program đặt vé", "have": "Đã có"}, {"name": "Alipay 支付宝", "use": "Thanh toán, <b>mã QR đi metro</b>, gọi DiDi, dịch", "have": "Đã có"}, {"name": "Trip.com", "use": "Khách sạn, vé tàu, vé bay, vé điểm tham quan", "have": "Đã có"}, {"name": "Amap 高德地图", "use": "Bản đồ, dẫn đường — thay Google Maps", "have": "CẦN CÀI"}, {"name": "VPN", "use": "Dự phòng nếu roaming có vấn đề", "have": "CẦN CÀI TRƯỚC KHI BAY"}, {"name": "Google Dịch + gói tiếng Trung offline", "use": "Dịch biển hiệu, nói chuyện với chủ gian chợ", "have": "CẦN TẢI GÓI OFFLINE"}, {"name": "12306", "use": "Vé tàu chính thức, rẻ hơn Trip.com", "have": "Tuỳ chọn"}], booking=[{"id": "flight", "icon": "✈️", "title": "Đặt vé bay nội địa Thâm Quyến → Hàng Châu (3/8)", "intro": "Anh nói chưa đặt vé bay nội địa TQ lần nào. Đây là từng bước trên Trip.com — cùng app anh đang có.", "steps": ["Mở <b>Trip.com</b> → chọn <b>Flights / Chuyến bay</b>.", "Điểm đi gõ <b>Shenzhen (SZX)</b>. Điểm đến gõ <b>Hangzhou (HGH)</b>. Chọn <b>One way / Một chiều</b>.", "Ngày: <b>03/08/2026</b>. Số khách: <b>5 người</b> — khai đúng số người lớn và trẻ em, vì trẻ em có giá và giấy tờ riêng.", "Ở danh sách chuyến, <b>lọc giờ khởi hành 13:00–15:00</b>. Mục tiêu: hạ cánh Hàng Châu 15:30–16:30 để còn kịp Miếu Nhạc Phi.", "Chọn hãng: <b>China Eastern 东方航空</b>, <b>Shenzhen Airlines 深圳航空</b>, <b>Juneyao 吉祥航空</b> đều chạy chặng này. Xem kỹ dòng <b>hành lý ký gửi</b> — vé rẻ nhất thường KHÔNG bao ký gửi.", "Nhập thông tin từng người: <b>tên đúng như hộ chiếu (không dấu), số hộ chiếu, ngày sinh, quốc tịch Việt Nam</b>. Sai một chữ là phải đổi vé mất phí.", "Thanh toán bằng thẻ quốc tế. Lưu <b>mã đặt chỗ (PNR)</b> và chụp màn hình.", "Ngày bay: ra sân bay <b>trước 2 tiếng</b>. Sân bay Bảo An Thâm Quyến cách Phúc Điền ~35km, đi Didi ~45 phút."], "warn": "Bay nội địa TQ dùng <b>hộ chiếu</b> để làm thủ tục, không dùng vé giấy. Và nhớ: <b>sạc dự phòng không có nhãn CCC sẽ bị tịch thu ở an ninh chặng này.</b>"}, {"id": "train", "icon": "🚄", "title": "Đặt vé tàu cao tốc bằng hộ chiếu", "intro": "Anh cần đặt 6 chặng tàu. Cách làm giống nhau cho mọi chặng.", "steps": ["Mở <b>Trip.com</b> → <b>Trains / Tàu</b>.", "Nhập ga đi và ga đến. <b>Dùng đúng tên ga</b> — mỗi thành phố lớn có nhiều ga. Bảng chặng nối trong file này đã ghi rõ tên ga bằng chữ Hán cho từng chặng.", "Chọn ngày và chuyến. Ưu tiên tàu <b>G</b> (nhanh nhất). Tránh tàu <b>D</b> chạy đêm và tàu số thường (K/T) rất chậm.", "Hạng ghế: <b>二等座 Nhị đẳng</b> cho chặng dưới 2 tiếng. <b>一等座 Nhất đẳng</b> hoặc <b>商务座 Thương gia</b> cho chặng Thượng Hải → Lạc Dương 6 tiếng.", "Nhập <b>số hộ chiếu và tên đúng như hộ chiếu</b> cho từng người trong 5 người.", "Thanh toán. Nhận <b>vé điện tử</b> — không cần đổi vé giấy.", "Ra ga: tìm cửa <b>dành cho hộ chiếu / nhân công kiểm tra</b> (thường có nhân viên đứng), đưa hộ chiếu gốc để quét. <b>Đi sớm 40–50 phút</b> vì khâu này chậm hơn người TQ dùng CMND."], "warn": "Vé mở bán <b>trước 15 ngày</b>. Hôm nay 27/7 nên chặng tới ~11/8 đã mở, chặng 12/8 mở ngày 28/7. Đặt ngay chặng nào mở được."}, {"id": "hotel", "icon": "🏨", "title": "Đặt khách sạn — và cách tránh chỗ không nhận khách nước ngoài", "intro": "Đây là cái bẫy lớn nhất khi tự đặt phòng ở Trung Quốc. Nhiều khách sạn nội địa không có giấy phép tiếp khách nước ngoài và sẽ từ chối ngay tại quầy.", "steps": ["Đặt qua <b>Trip.com</b>, và <b>đăng nhập bằng tài khoản quốc tế</b> (bản trip.com, không phải Ctrip bản Trung).", "Khi tìm phòng, khai <b>quốc tịch Việt Nam</b> ngay từ đầu — Trip.com sẽ tự lọc bớt khách sạn không nhận khách nước ngoài.", "Ưu tiên <b>thương hiệu quốc tế hoặc chuỗi lớn</b>: Hilton, Holiday Inn, voco, Hampton, Atour, Crystal Orange, Jinjiang, GreenTree. Các chuỗi này gần như luôn nhận khách nước ngoài.", "Nhà 5 người: <b>đặt 2 phòng</b>. Khách sạn TQ thường giới hạn 2 người lớn/phòng và tính phí người thêm. <b>Khai đúng số người và tuổi trẻ em</b> khi đặt, đừng khai thiếu để rẻ.", "Nếu cần phòng thông nhau cho trẻ nhỏ, ghi vào ô <b>Special request</b>: xin <b>connecting rooms 连通房</b>.", "Sau khi đặt, <b>gọi hoặc chat với khách sạn</b> xác nhận 2 việc: (1) nhận khách nước ngoài, (2) đã ghi nhận yêu cầu của mình. Số điện thoại từng khách sạn có trong tab Khách sạn.", "Riêng đêm đầu: <b>đặt theo ngày 30/7</b> (không phải 31/7) và ghi rõ <b>nhận phòng lúc 02:00–03:00 sáng</b>.", "Lưu toàn bộ xác nhận: chụp màn hình + in giấy. Trong TQ mất mạng là mất hết nếu chỉ lưu online."], "warn": "Khách sạn TQ <b>đăng ký tạm trú cho khách nước ngoài với công an</b> khi nhận phòng — đây là thủ tục bình thường, cứ đưa hộ chiếu."}, {"id": "ticket", "icon": "🎫", "title": "Đặt vé Tử Cấm Thành — chặng khó nhất", "intro": "Không có vé là mất luôn điểm quan trọng nhất Bắc Kinh. Vé bán online 100%, không có quầy tại cổng.", "steps": ["<b>Trước ngày 6/8:</b> mở WeChat, tìm mini program <b>故宫博物院观众服务</b> hoặc vào trang chính thức. Lưu sẵn <b>thông tin hộ chiếu của cả 5 người</b> vào mục <b>Frequent Contacts / 常用联系人</b>.", "Cũng cần: <b>Alipay hoặc WeChat Pay đã liên kết thẻ Visa/Mastercard</b> và đã bật tính năng cho khách nước ngoài. Làm việc này trước 48–72 tiếng.", "<b>Ngày 6/8, 18:55 giờ Việt Nam:</b> mở sẵn trang đặt vé, đăng nhập, chờ.", "<b>19:00 giờ Việt Nam (= 20:00 giờ Bắc Kinh):</b> ngày 13/8 mở bán. Bấm ngay lập tức.", "Chọn <b>ca sáng</b>. Chọn <b>5 vé</b>, gán đúng 5 hộ chiếu. <b>Trẻ nước ngoài không tự động miễn vé</b> — mỗi bé một vé theo hộ chiếu riêng.", "Thanh toán trong <b>15 phút</b> (đồng hồ đếm ngược). Xong thì chụp màn hình.", "Nếu hết vé: <b>vào lại vài lần trong buổi tối</b> — đơn chưa thanh toán sẽ được nhả ra. Có nguồn nói khách nước ngoài mua được tại cổng Đông Hoa 东华门 với hộ chiếu, nhưng tôi <b>không chắc</b> điều này còn đúng — chỉ coi là phương án cuối.", "<b>Ngày 13/8:</b> mang <b>hộ chiếu gốc</b> của cả 5 người tới <b>cổng Ngọ Môn 午门</b> phía nam. Bản chụp không được nhận. Không mang bình nước quá 300ml."], "warn": "Ngày 13/8 là <b>Thứ Năm</b> nên Tử Cấm Thành mở cửa. Nếu vì lý do gì phải đổi ngày, <b>tuyệt đối tránh Thứ Hai</b> — đóng cửa cả ngày."}, {"id": "car", "icon": "🚗", "title": "Thuê xe riêng — 4 chặng cần", "intro": "Nhà 5 người + hành lý, có 4 chặng không có tàu và bắt buộc đi xe.", "steps": ["<b>5/8 Nghĩa Ô → Hoành Điếm</b> (~50 phút): nhờ khách sạn Nghĩa Ô gọi, hoặc DiDi loại 6–7 chỗ trong Alipay.", "<b>7/8 Hoành Điếm → Vĩnh Khang → Kim Hoa</b>: thuê <b>xe riêng cả ngày</b> gồm cả 2 chặng — rẻ hơn 2 chuyến lẻ và tài xế chờ mình ở Ngũ Kim Thành.", "<b>11/8 Lạc Dương → Đăng Phong</b> (~1,5h): nhờ khách sạn thu xếp. Christian's Hotel có làm việc này theo review khách. Hoặc xe khách từ bến cạnh ga Long Môn: 14:30 hoặc 16:50, ~35 tệ/người.", "<b>12/8 Đăng Phong → Trịnh Châu Đông</b> (~1,5h): nhờ khách sạn Đăng Phong đặt tối hôm trước.", "<b>14/8 Trường Thành Mộ Điền Dụ</b>: thuê <b>xe riêng cả ngày</b>, xuất phát 6h30. Nhờ concierge khách sạn Bắc Kinh — họ làm việc này thường xuyên.", "Cách trả tiền: thoả giá <b>trước khi lên xe</b>, trả qua WeChat/Alipay. Xin số điện thoại tài xế và lưu lại."], "warn": "Luôn để tài xế xem <b>chữ Hán của điểm đến</b> trên điện thoại thay vì đọc tiếng Anh. Tab Bản đồ của file này có chữ Hán mọi điểm, copy được."}], elastic=[{"where": "Hàng Châu (Ngày 4)", "add": "Thêm 1 đêm", "get": "Buổi sáng Miếu Nhạc Phi thoải mái + Linh Ẩn Tự 灵隐寺 + <b>quay lại phố Hà Phường lần thứ hai để mua bánh kẹo cho đủ</b>, không bị lùa. Đây là chỗ tôi khuyên giãn đầu tiên.", "cost": "1 đêm phòng"}, {"where": "Bắc Kinh (Ngày 15–16)", "add": "Thêm 1 đêm", "get": "Thêm lại <b>Di Hòa Viên 颐和园</b> hoặc <b>Thiên Đàn 天坛</b>, và ngày cuối không phải vừa đi vừa lo ra sân bay.", "cost": "1 đêm phòng"}, {"where": "Nghĩa Ô (Ngày 5)", "add": "Thêm nửa ngày", "get": "Chợ 75.000 gian mà chỉ đi 1 ngày là ít. Thêm nửa ngày để xem hết Khu 2 tầng 2 và Khu 5.", "cost": "nửa ngày, không cần thêm đêm nếu dời giờ xe đi Hoành Điếm sang chiều"}, {"where": "Hoành Điếm (Ngày 7)", "add": "Thêm nửa ngày", "get": "Thêm <b>Thanh Minh Thượng Hà Đồ 清明上河图</b> (triều Tống) — hiện là khu duy nhất trong 5 khu chính bị bỏ.", "cost": "nửa ngày trong liên vé đã mua"}, {"where": "Lạc Dương (Ngày 11–12)", "add": "Thêm 1 đêm", "get": "Thêm <b>Bạch Mã Tự 白马寺</b> — tổ đình Phật giáo Trung Quốc, ngôi chùa đầu tiên của TQ. Rất hợp với mạch hành hương Quan Thánh.", "cost": "1 đêm phòng"}, {"where": "Bất kỳ đâu", "add": "1 ngày đệm", "get": "Đi đúng mùa bão Hoa Nam và cao điểm nắng nóng. Một ngày đệm để xử lý hoãn chuyến, trẻ ốm, hoặc đơn giản là cả nhà mệt cần nghỉ.", "cost": "1 đêm phòng — theo tôi đây là tiền bảo hiểm rẻ nhất của chuyến này"}],
+    phrases=[["Tôi cần một xe taxi", "我需要一辆出租车", "Wǒ xūyào yí liàng chūzūchē"], ["Làm ơn đưa tôi đến đây (chỉ vào địa chỉ)", "请带我去这里", "Qǐng dài wǒ qù zhèlǐ"], ["Tôi bị lạc, xin giúp tôi", "我走丢了，请帮帮我", "Wǒ zǒudiū le, qǐng bāng bāng wǒ"], ["Con tôi bị lạc", "我的孩子走丢了", "Wǒ de háizi zǒudiū le"], ["Làm ơn gọi số này giúp tôi", "请帮我打这个电话", "Qǐng bāng wǒ dǎ zhège diànhuà"], ["Đây là tên khách sạn tôi đang ở", "这是我住的酒店名字", "Zhè shì wǒ zhù de jiǔdiàn míngzi"], ["Khách sạn này có nhận khách nước ngoài không?", "你们接待外国人吗？", "Nǐmen jiēdài wàiguórén ma?"], ["Cái này bao nhiêu tiền?", "这个多少钱？", "Zhège duōshǎo qián?"], ["Rẻ hơn được không?", "可以便宜一点吗？", "Kěyǐ piányí yìdiǎn ma?"], ["Mua tối thiểu bao nhiêu cái?", "最少要买几个？", "Zuìshǎo yào mǎi jǐ gè?"], ["Có thể xuất hoá đơn không?", "可以开发票吗？", "Kěyǐ kāi fāpiào ma?"], ["Sạc dự phòng này có nhãn 3C không?", "这个充电宝有3C认证吗？", "Zhège chōngdiànbǎo yǒu 3C rènzhèng ma?"], ["Tôi muốn đổi vé sang chuyến khác hôm nay", "我想改签到今天晚一点的车次", "Wǒ xiǎng gǎiqiān dào jīntiān wǎn yìdiǎn de chēcì"], ["Tôi cần gọi cấp cứu / cảnh sát", "我需要叫救护车/警察", "Wǒ xūyào jiào jiùhùchē/jǐngchá"], ["Ga tàu cao tốc ở đâu?", "高铁站在哪里？", "Gāotiě zhàn zài nǎlǐ?"], ["Cửa soát vé cho hộ chiếu ở đâu?", "护照检票口在哪里？", "Hùzhào jiǎnpiào kǒu zài nǎlǐ?"], ["Cảm ơn / Xin lỗi", "谢谢 / 对不起", "Xièxiè / Duìbùqǐ"]], cityNames=[["Quảng Châu", "广州", "Guǎngzhōu"], ["Thâm Quyến", "深圳", "Shēnzhèn"], ["Hàng Châu", "杭州", "Hángzhōu"], ["Nghĩa Ô", "义乌", "Yìwū"], ["Hoành Điếm", "横店", "Héngdiàn"], ["Đông Dương", "东阳", "Dōngyáng"], ["Vĩnh Khang", "永康", "Yǒngkāng"], ["Kim Hoa", "金华", "Jīnhuá"], ["Thượng Hải", "上海", "Shànghǎi"], ["Lạc Dương", "洛阳", "Luòyáng"], ["Đăng Phong", "登封", "Dēngfēng"], ["Trịnh Châu", "郑州", "Zhèngzhōu"], ["Bắc Kinh", "北京", "Běijīng"]], lostProtocol=["<b>Mỗi sáng trước khi ra khỏi khách sạn:</b> chụp ảnh cả nhà, rồi chụp riêng từng người — để có ảnh đúng bộ quần áo hôm đó.", "<b>Mỗi người luôn mang:</b> thẻ thông tin (mẫu ở dưới), <b>tên khách sạn viết bằng chữ Hán</b>, số điện thoại cha mẹ.", "<b>Bật chia sẻ vị trí WeChat</b> cho cả nhà ngay khi ra khỏi phòng. <b>KHÔNG dùng Google Maps hay Zalo</b> — ở Trung Quốc không hoạt động.", "<b>Khi tới điểm mới:</b> thống nhất ngay điểm hẹn — cổng chính, quầy vé, hoặc quán dễ nhận biết. Nói to cho trẻ nhắc lại.", "<b>Nếu con bị lạc:</b> đứng yên tại chỗ, không tự đi tìm. Tìm nhân viên an ninh hoặc bảo vệ, đưa thẻ thông tin.", "<b>Nếu phát hiện thiếu người:</b> quay lại điểm hẹn gần nhất, mở chia sẻ vị trí WeChat, gọi điện.", "<b>Sau 30 phút không liên lạc được:</b> gọi <b>110</b> (cảnh sát), sau đó gọi Đại sứ quán / Lãnh sự quán Việt Nam gần nhất."], verdicts=[{"k": "yes", "badge": "CÓ — ĐẶT NGAY", "title": "Vé tàu cao tốc (6 chặng)", "fee": "train", "body": ["<b>Rủi ro mất tiền gần như bằng không.</b> Tôi đã tra chính sách China Railway 12306. Điều quan trọng nhất với anh:", "🟢 <b>Đổi sang chuyến tàu KHÁC CÙNG NGÀY: MIỄN PHÍ — kể cả khi anh đã trễ tàu.</b> Đây chính xác là tình huống anh lo. Sáng dậy muộn, con lề mề, ra ga trễ 2 tiếng? Ra quầy đổi chuyến sau, không mất đồng nào (miễn còn chỗ).", "🟢 <b>Hoàn vé trước 8 ngày: miễn phí.</b> Đổi ngày trước 8 ngày: cũng miễn phí.", "🔴 <b>Không đặt trước mới là rủi ro thật.</b> Đi đúng cao điểm nghỉ hè Trung Quốc. Chặng Thượng Hải → Lạc Dương 6 tiếng nếu hết vé thì không có phương án nào tương đương — bay chỉ ~3 chuyến/ngày. Hết vé nghĩa là vỡ 3 ngày cuối lịch.", "Lưu ý: <b>mỗi vé chỉ đổi được 1 lần</b>, và vé đã đổi thì không hoàn được nữa. Nên đừng đổi vì lý do nhỏ."]}, {"k": "care", "badge": "CÓ — NHƯNG CHỌN ĐÚNG HẠNG VÉ", "title": "Vé bay Thâm Quyến → Hàng Châu (3/8)", "fee": "air", "body": ["Đây là chặng <b>duy nhất</b> anh nói đúng về rủi ro. Máy bay không linh hoạt như tàu: vé rẻ nhất (basic economy / vé khuyến mãi) thường <b>không hoàn, không đổi</b> — chỉ trả lại thuế.", "<b>Cách xử lý dứt khoát:</b> đừng chọn vé rẻ nhất. Chọn hạng cho đổi ngày. Đắt hơn một chút nhưng mua được quyền lỡ chuyến vẫn đi được.", "🔄 <b>Hoặc bỏ luôn chặng bay này:</b> đi tàu G từ 深圳北 → 杭州东, khoảng 6 tiếng. Chậm hơn ~3 tiếng nhưng được toàn bộ sự linh hoạt của tàu (đổi chuyến cùng ngày miễn phí), không phải qua an ninh sân bay, và <b>không sợ bão Hoa Nam làm hoãn chuyến</b> — anh đi đúng mùa bão. Nếu anh muốn an toàn hơn tốc độ, tôi nghiêng về phương án này.", "Nếu chuyển sang tàu thì ngày 4 phải bỏ Miếu Nhạc Phi (tới Hàng Châu tối), dồn Nhạc Phi sang sáng ngày 5 và cắt bớt thời gian ở Nghĩa Ô — hoặc thêm 1 đêm Hàng Châu."]}, {"k": "yes", "badge": "CÓ — ĐẶT NGAY", "title": "Khách sạn 15 đêm", "body": ["Việc gấp nhất, và cũng ít rủi ro nhất: đặt trên Trip.com chọn loại <b>huỷ miễn phí (free cancellation)</b> là gần như không mất gì nếu đổi ý.", "Cao điểm nghỉ hè + toàn khách sạn vùng lõi. Càng để càng hết phòng và giá càng lên. Không có lý do gì để chờ."]}, {"k": "care", "badge": "ĐẶT SỚM, LOẠI ĐỔI ĐƯỢC", "title": "Vé bay Bắc Kinh → SGN (15/8)", "body": ["Visa cho ở tới ~29/8 nên anh có quyền kéo dài. Nhưng <b>bỏ ngỏ không đặt là mất tiền chắc chắn</b>: cao điểm hè, mua sát ngày giá gấp 2–3 lần.", "Đặt loại <b>cho đổi ngày</b>. Phí đổi rẻ hơn nhiều so với chênh lệch giá vé mua gấp."]}, {"k": "no", "badge": "KHÔNG CẦN GẤP", "title": "Xe riêng 4 chặng", "body": ["Xe riêng và Didi <b>không cần đặt trước từ Việt Nam</b>. Nhờ khách sạn gọi trước 1 ngày là đủ, hoặc gọi Didi ngay trong Alipay.", "Đây là phần linh hoạt nhất của lịch — nếu buổi sáng cả nhà dậy muộn, chỉ cần dời giờ gọi xe."]}, {"k": "yes", "badge": "BẮT BUỘC ĐÚNG GIỜ", "title": "Vé Tử Cấm Thành (6/8 lúc 19:00 giờ VN)", "body": ["Đây là thứ duy nhất trong chuyến <b>không có phương án dự phòng</b>. Vé bán online 100%, mở trước đúng 7 ngày, hết trong vài phút, không bán tại cổng.", "Trễ mốc này là mất luôn điểm quan trọng nhất Bắc Kinh. Đặt báo thức."]}], feeTables={"train": "<table class='fee-tbl'><tr><th>Trước giờ tàu</th><th>Phí HOÀN vé</th><th>Phí ĐỔI vé</th></tr><tr><td>Từ 8 ngày trở lên</td><td class='free'>Miễn phí</td><td class='free'>Miễn phí</td></tr><tr><td>48 giờ – 8 ngày</td><td class='pay'>5%</td><td class='free'>Miễn phí</td></tr><tr><td>24 – 48 giờ</td><td class='pay'>10%</td><td class='pay'>5%</td></tr><tr><td>Dưới 24 giờ</td><td class='pay'>20%</td><td class='pay'>15%</td></tr><tr><td><b>Đổi chuyến CÙNG NGÀY (kể cả đã trễ tàu)</b></td><td>—</td><td class='free'>MIỄN PHÍ</td></tr><tr><td>Đổi sang ngày khác (sát giờ)</td><td>—</td><td class='pay'>tới 40%</td></tr><tr><td>Tàu bị huỷ bởi nhà tàu</td><td class='free'>Hoàn 100%</td><td class='free'>Miễn phí</td></tr></table><div style='font-size:10.5px;color:#5A5448;line-height:1.5'>Nguồn: chính sách China Railway 12306 (cập nhật 2025). Mức phí có thể thay đổi — xem con số 12306 hiện trên đơn trước khi bấm xác nhận. <b>KHÁ CHẮC.</b></div>", "air": "<table class='fee-tbl'><tr><th>Hạng vé</th><th>Đổi / hoàn</th></tr><tr><td>Vé rẻ nhất / khuyến mãi (basic economy)</td><td class='pay'>Không hoàn, không đổi — chỉ trả lại thuế</td></tr><tr><td>Phổ thông giảm giá (Q/L/K/V…)</td><td class='pay'>Phí đổi/hoàn khoảng 5–30%, sát ngày lên 50%+</td></tr><tr><td>Phổ thông giá đầy đủ (hạng Y)</td><td class='free'>Linh hoạt nhất — phí thấp hoặc miễn phí nếu đổi sớm</td></tr><tr><td>Hãng huỷ/hoãn chuyến (không do anh)</td><td class='free'>Đổi hoặc hoàn miễn phí</td></tr></table><div style='font-size:10.5px;color:#5A5448;line-height:1.5'>Mức phí khác nhau theo từng hãng và từng vé. <b>Phải đọc dòng điều kiện vé ngay trên trang thanh toán</b> — đó là con số duy nhất đúng. <b>KHÁ CHẮC.</b></div>"};
+
+/* ───── tiện ích ───── */
+function hav(a,b,c,d){var R=6371,t=Math.PI/180,x=(c-a)*t,y=(d-b)*t,
+ h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*t)*Math.cos(c*t)*Math.sin(y/2)*Math.sin(y/2);
+ return 2*R*Math.asin(Math.sqrt(h));}
+function fmtM(m){var r=Math.round(m/10)*10;if(r<1000)return r+' m';return (m/1000).toFixed(m<20000?1:0)+' km';}
+function fmtS(s){var m=Math.round(s/60);return m<60?(m+' phút'):(Math.floor(m/60)+'h'+(m%60<10?'0':'')+(m%60));}
+function walkS(m){return m/1.28;}  /* 4,6 km/h — có trẻ nhỏ, chậm hơn chuẩn */
+function mode(m,mt){ if(m<=1300)return {k:'walk',t:'ĐI BỘ'};
+ if(m<=25000)return {k:'car',t:mt?'METRO / DIDI':'ĐI XE'};
+ return {k:'far',t:'XE ĐƯỜNG DÀI'};}
+function accTag(a){var m={'chắc':['c','CHẮC'],'khá chắc':['k','KHÁ CHẮC'],'đoán vị trí':['d','ĐOÁN VỊ TRÍ']};
+ var v=m[a]||['d',(a||'').toUpperCase()]; return a?'<span class="acc '+v[0]+'">'+v[1]+'</span>':'';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function gmapPhotos(q){return 'https://www.google.com/maps/search/'+encodeURIComponent(q);}
+function gimg(q){return 'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q);}
+function tripSearch(q){return 'https://www.trip.com/hotels/list?searchWord='+encodeURIComponent(q);}
+function amap(q){return 'https://uri.amap.com/search?keyword='+encodeURIComponent(q);}
+function gdir(a,b){return 'https://www.google.com/maps/dir/'+a[0]+','+a[1]+'/'+b[0]+','+b[1];}
+
+/* ───── ĐƯỜNG BỘ qua OSRM ───── */
+var routeCache={}, routeStat='idle';
+function rkey(a,b){return a[0].toFixed(4)+','+a[1].toFixed(4)+'>'+b[0].toFixed(4)+','+b[1].toFixed(4);}
+function fetchRoute(a,b){
+ var k=rkey(a,b);
+ if(routeCache[k])return Promise.resolve(routeCache[k]);
+ var url='https://router.project-osrm.org/route/v1/driving/'+a[1]+','+a[0]+';'+b[1]+','+b[0]
+        +'?overview=full&geometries=geojson&steps=true&annotations=false';
+ var to=new Promise(function(_,rj){setTimeout(function(){rj(new Error('timeout'));},9000);});
+ return Promise.race([fetch(url),to]).then(function(r){return r.json();}).then(function(j){
+   if(!j.routes||!j.routes.length)throw new Error('no route');
+   var rt=j.routes[0], gm=rt.geometry.coordinates.map(function(c){return [c[1],c[0]];});
+   var names=[];
+   (rt.legs||[]).forEach(function(lg){(lg.steps||[]).forEach(function(st){
+     if(st.name&&st.distance>180&&names.indexOf(st.name)<0)names.push(st.name);});});
+   var o={ok:true,m:rt.distance,s:rt.duration,geom:gm,via:names.slice(0,4)};
+   routeCache[k]=o; return o;
+ }).catch(function(){
+   var o={ok:false,m:hav(a[0],a[1],b[0],b[1])*1000*1.35,s:0,geom:[a,b],via:[]};
+   routeCache[k]=o; return o;});
+}
+function setRStat(s,txt){routeStat=s;var e=document.getElementById('rstat');
+ if(e){e.className='rstat '+s;e.textContent=txt;}}
+
+/* ───── bản đồ ───── */
+var map,markerLayers={},hotelLayers={},routeLayer=null,mapReady=false,activeKey='g1',activeHotel={},activePlace={};
+function pin(n,color,hotel,big){var sz=hotel?(big?34:27):(big?33:25);
+ return L.divIcon({className:'',html:'<div class="cpin'+(big?' active':'')+(hotel?' hotel':'')+'" style="background:'+color+';width:'+sz+'px;height:'+sz+'px;">'+n+'</div>',
+  iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],popupAnchor:[0,-sz/2]});}
+function grp(k){var r=null;mapGroups.forEach(function(g){if(g.key===k)r=g;});return r;}
+function initMap(){
+ if(mapReady||!document.getElementById('leaflet-map'))return; mapReady=true;
+ map=L.map('leaflet-map',{zoomControl:true,tap:true});
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+ L.polyline(fullRoute,{color:'#A8331F',weight:2,opacity:.3,dashArray:'8,8'}).addTo(map);
+ mapGroups.forEach(function(g){
+  markerLayers[g.key]=[];hotelLayers[g.key]=[];
+  g.places.forEach(function(p,i){
+   var m=L.marker([p.lat,p.lng],{icon:pin(i+1,g.color,false,false)}).addTo(map);
+   m.bindPopup('<b>'+esc(p.name)+'</b><br><span style="color:#B08D3E;font-family:\'Noto Serif SC\'">'+p.cn+'</span>');
+   m.on('click',function(){activateGroup(g.key,true);setTimeout(function(){selectPlace(g.key,i);},120);});
+   markerLayers[g.key].push(m);});
+  g.hotels.forEach(function(h,i){
+   var m=L.marker([h.lat,h.lng],{icon:pin('🏨',g.color,true,false)}).addTo(map);
+   m.bindPopup('<b>🏨 '+esc(h.name)+'</b><br><span style="color:#B08D3E;font-family:\'Noto Serif SC\'">'+h.cn+'</span>');
+   m.on('click',function(){activateGroup(g.key,true);setTimeout(function(){pickHotel(g.key,i);},120);});
+   hotelLayers[g.key].push(m);});});
+ map.fitBounds(L.latLngBounds(fullRoute).pad(.08));
+ setTimeout(function(){activateGroup('g1');},300);
+}
+function activateGroup(key,keepView){
+ var g=grp(key); if(!g||!mapReady)return; activeKey=key;
+ mapGroups.forEach(function(x){var on=x.key===key;
+  markerLayers[x.key].forEach(function(m,i){m.setIcon(pin(i+1,on?x.color:'#C8BFAD',false,false));m.setZIndexOffset(on?900:0);});
+  hotelLayers[x.key].forEach(function(m){m.setIcon(pin('🏨',on?'#1C1A17':'#C8BFAD',true,false));m.setZIndexOffset(on?1000:0);});});
+ if(!keepView)map.flyTo(g.center,g.zoom,{animate:true,duration:.8});
+ if(activeHotel[key]===undefined){var d=0;g.hotels.forEach(function(h,i){if(h.pick)d=i;});activeHotel[key]=d;}
+ if(activePlace[key]===undefined){var f=0;g.places.forEach(function(p,i){if(p.day==='cắt'&&f===i)f=i+1;});activePlace[key]=Math.min(f,g.places.length-1);}
+ renderSidebar(g); renderHotelPane(g); renderPlacePane(g); computeRoutes(key);
+ var b=document.querySelectorAll('.mgbtn');
+ for(var i=0;i<b.length;i++)b[i].classList.toggle('active',b[i].getAttribute('data-key')===key);
+}
+function computeRoutes(key){
+ var g=grp(key); if(!g)return;
+ var h=g.hotels[activeHotel[key]]; if(!h)return;
+ var ps=g.places.filter(function(p){return p.day!=='cắt';});
+ setRStat('busy','Đang tính đường bộ…');
+ var done=0, failed=0;
+ ps.forEach(function(p){
+   fetchRoute([h.lat,h.lng],[p.lat,p.lng]).then(function(r){
+     done++; if(!r.ok)failed++;
+     var el=document.getElementById('drv-'+key+'-'+p.idx);
+     if(el){var md=mode(r.m,g.metro);
+       el.innerHTML=fmtM(r.m)+'<i>'+fmtS(md.k==='walk'?walkS(r.m):(r.ok?r.s:r.m/1000/22*3600))+(r.ok?'':' (ước)')+'</i>';}
+     if(done===ps.length){
+       setRStat(failed?'err':'ok', failed>=ps.length ? 'Không lấy được đường bộ — đang dùng số ước lượng'
+                : (failed? (failed+'/'+ps.length+' chặng ước lượng') : 'Đường bộ thật ✓'));
+       if(key===activeKey){drawRoutes(key); renderSidebar(g); renderPlacePane(g);}}
+   });});
+}
+function drawRoutes(key){
+ if(routeLayer){map.removeLayer(routeLayer);routeLayer=null;}
+ var g=grp(key); if(!g)return;
+ var h=g.hotels[activeHotel[key]]; if(!h)return;
+ var ls=[], ap=activePlace[key];
+ g.places.forEach(function(p,i){ if(p.day==='cắt')return;
+  var r=routeCache[rkey([h.lat,h.lng],[p.lat,p.lng])]; if(!r)return;
+  var md=mode(r.m,g.metro), col=md.k==='walk'?'#25603B':(md.k==='car'?'#1F3B57':'#A8331F');
+  var sel=(i===ap);
+  ls.push(L.polyline(r.geom,{color:col,weight:sel?6:3,opacity:sel?.95:.5,dashArray:r.ok?null:'6,6'}));
+  var mid=r.geom[Math.floor(r.geom.length/2)];
+  ls.push(L.marker(mid,{interactive:false,icon:L.divIcon({className:'',
+    html:'<div style="background:'+(sel?col:'#1C1A17')+';color:#fff;font:700 '+(sel?11:9.5)+'px Inter,sans-serif;padding:2px 6px;border-radius:10px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35)">'+fmtM(r.m)+(r.ok?'':' ~')+'</div>',
+    iconSize:[0,0]})}));});
+ routeLayer=L.layerGroup(ls).addTo(map);
+}
+function pickHotel(key,i){activeHotel[key]=i;var g=grp(key);
+ renderSidebar(g);renderHotelPane(g);computeRoutes(key);
+ var h=g.hotels[i];map.flyTo([h.lat,h.lng],14,{animate:true,duration:.55});}
+
+function renderSidebar(g){
+ var sb=document.getElementById('mapSidebar'); if(!sb)return;
+ var ai=activeHotel[g.key], ah=g.hotels[ai], k=g.key;
+ var h='<div class="sidebar-head"><h3>'+g.label+' <span style="color:var(--gold);font-family:\'Noto Serif SC\'">'+g.cn+'</span></h3><small>'+g.days+' · '+g.hotels.length+' khách sạn · '+g.places.length+' địa điểm</small></div>';
+ h+='<div class="sec-label">Khách sạn — bấm để đổi &amp; tính lại đường</div><div class="hbtnrow">';
+ g.hotels.forEach(function(x,i){h+='<div class="hbtn'+(i===ai?' on':'')+'" onclick="pickHotel(\''+k+'\','+i+')">'+(x.pick?'⭐':'')+(i+1)+'</div>';});
+ h+='</div>';
+ g.hotels.forEach(function(x,i){
+  h+='<div class="hbox'+(i===ai?' pick':'')+'"><div onclick="pickHotel(\''+k+'\','+i+')">'
+   +'<span class="hb-tag'+(x.pick?'':' alt')+'">'+(x.pick?'⭐ LỰA CHỌN CHÍNH':'DỰ PHÒNG '+i)+'</span>'
+   +'<div class="hb-name">'+esc(x.name)+'</div><div class="hb-cn">'+x.cn+'</div>'
+   +'<div class="hb-meta"><span><b>'+x.rating+'</b></span></div>'
+   +'<div class="hb-note">'+x.note+'</div>'+(x.warn?'<div class="hb-warn">⚠ '+x.warn+'</div>':'')+'</div>'
+   +'<div class="linkrow">'
+   +'<a class="lnk seal" href="tel:'+x.tel.replace(/[^0-9+]/g,'')+'">📞 Gọi</a>'
+   +'<a class="lnk" target="_blank" rel="noopener" href="'+gmapPhotos(x.name+' '+x.cn)+'">🖼 Ảnh Maps</a>'
+   +'<a class="lnk gold" target="_blank" rel="noopener" href="'+tripSearch(x.name)+'">🏨 Trip.com</a>'
+   +'</div>';
+  if(i===ai){
+   var rows=g.places.map(function(p,pi){return {p:p,pi:pi};}).filter(function(o){return o.p.day!=='cắt';})
+     .map(function(o){var r=routeCache[rkey([x.lat,x.lng],[o.p.lat,o.p.lng])];
+       return {o:o,m:r?r.m:hav(x.lat,x.lng,o.p.lat,o.p.lng)*1350,r:r};})
+     .sort(function(a,b){return a.m-b.m;});
+   h+='<div class="hb-dist"><b>Đường bộ tới các điểm — bấm để xem</b>';
+   rows.forEach(function(q){var md=mode(q.m,g.metro), r=q.r;
+     var tsec=md.k==='walk'?walkS(q.m):(r&&r.ok?r.s:q.m/1000/22*3600);
+     h+='<div class="dr" onclick="selectPlace(\''+k+'\','+q.o.pi+')">'
+      +'<div class="drn">'+q.o.p.cat+' '+esc(q.o.p.name)+'<span class="mv '+md.k+'">'+md.t+'</span></div>'
+      +'<div class="drv" id="drv-'+k+'-'+q.o.pi+'">'+fmtM(q.m)+'<i>'+fmtS(tsec)+(r&&r.ok?'':' (ước)')+'</i></div></div>';});
+   h+='</div>';}
+  h+='</div>';});
+ h+='<div class="sec-label">Điểm tham quan</div>';
+ g.places.forEach(function(p,i){
+  var r=routeCache[rkey([ah.lat,ah.lng],[p.lat,p.lng])];
+  var m=r?r.m:hav(ah.lat,ah.lng,p.lat,p.lng)*1350, md=mode(m,g.metro);
+  h+='<div class="loc-card'+(p.day==='cắt'?' cut':'')+(i===activePlace[g.key]?' active':'')+'" id="lcard-'+g.key+'-'+i+'" onclick="selectPlace(\''+g.key+'\','+i+')">'
+   +'<div class="loc-num">'+(i+1)+'</div><div class="loc-info">'
+   +'<div class="loc-name">'+p.cat+' '+esc(p.name)+accTag(p.acc)+'</div>'
+   +'<div class="loc-cn">'+p.cn+'</div><div class="loc-note">'+p.note+'</div>'
+   +'<span class="loc-rating">'+p.rating+'</span> <span class="loc-rating" style="background:var(--paper-dim);color:var(--ink-soft)">'+p.day+'</span>'
+   +(p.day==='cắt'?'':' <span class="loc-rating" style="background:var(--paper-dim);color:var(--ink-soft)">'+fmtM(m)+' · '+md.t+'</span>')
+   +'</div></div>';});
+ sb.innerHTML=h;
+}
+
+/* ───── cột ảnh: tầng trên = khách sạn ───── */
+function renderHotelPane(g){
+ var el=document.getElementById('paneHotel'); if(!el)return;
+ var x=g.hotels[activeHotel[g.key]];
+ document.getElementById('paneHotelT').innerHTML=esc(x.name);
+ document.getElementById('paneHotelC').innerHTML=x.cn+' · '+x.rating;
+ el.innerHTML='<div class="ip-load">Đang tìm ảnh…</div>';
+ loadImgs(x.name+' hotel '+x.cn, el, {
+   fallback:'<div class="ip-msg"><b>Không có ảnh nhúng được cho khách sạn này.</b><br>'
+    +'Ảnh review khách sạn nằm trong Google Maps và Trip.com — hai nguồn đó chặn nhúng ảnh sang trang khác. '
+    +'Bấm nút dưới, ảnh mở trong tab mới và luôn là ảnh mới nhất.</div>',
+   links:'<div class="linkrow">'
+    +'<a class="lnk" target="_blank" rel="noopener" href="'+gmapPhotos(x.name+' '+x.cn)+'">🖼 Ảnh Google Maps</a>'
+    +'<a class="lnk gold" target="_blank" rel="noopener" href="'+tripSearch(x.name)+'">🏨 Ảnh Trip.com</a>'
+    +'<a class="lnk seal" href="tel:'+x.tel.replace(/[^0-9+]/g,'')+'">📞 '+x.tel+'</a></div>'
+    +'<div class="ip-cap">'+x.note+'</div>'});
+}
+/* ───── cột ảnh: tầng dưới = điểm tham quan ───── */
+function renderPlacePane(g){
+ var el=document.getElementById('panePlace'); if(!el)return;
+ var i=activePlace[g.key], p=g.places[i]; if(!p)return;
+ var h=g.hotels[activeHotel[g.key]];
+ document.getElementById('panePlaceT').innerHTML=p.cat+' '+esc(p.name);
+ document.getElementById('panePlaceC').innerHTML=p.cn+' · '+p.rating+' · '+p.day;
+ var r=routeCache[rkey([h.lat,h.lng],[p.lat,p.lng])];
+ var m=r?r.m:hav(h.lat,h.lng,p.lat,p.lng)*1350, md=mode(m,g.metro);
+ var tsec=md.k==='walk'?walkS(m):(r&&r.ok?r.s:m/1000/22*3600);
+ var box='<div class="routebox'+(r&&r.ok?'':' fail')+'">'
+   +'<b>Từ '+esc(h.name)+'</b><br>'
+   +(r&&r.ok?'Đường bộ thật <b>'+fmtM(m)+'</b> · '+fmtS(tsec)+' · <b>'+md.t+'</b>'
+            :'Chưa lấy được đường bộ. Số ước lượng: <b>'+fmtM(m)+'</b> · '+fmtS(tsec))
+   +(r&&r.ok&&r.via.length?'<br><span style="color:var(--ink-soft)">Đi qua: '+r.via.map(esc).join(' → ')+'</span>':'')
+   +(md.k==='walk'?'<br><b>Đi bộ được</b> — không cần gọi xe.':'')
+   +(md.k==='car'?(g.metro?'<br>Đi <b>metro</b> (quét mã QR trong Alipay) hoặc <b>Didi</b>. Metro rẻ hơn nhiều và không tắc đường.'
+                          :'<br>Nơi này <b>không có metro</b> — gọi <b>Didi</b> trong Alipay hoặc nhờ khách sạn gọi xe.'):'')
+   +(md.k==='far'?'<br><b>Chặng dài</b> — thuê xe riêng cả ngày, đừng gọi xe lẻ.':'')
+   +'</div>'
+   +'<div class="linkrow">'
+   +'<a class="lnk" target="_blank" rel="noopener" href="'+gdir([h.lat,h.lng],[p.lat,p.lng])+'">🧭 Chỉ đường</a>'
+   +'<a class="lnk gold" target="_blank" rel="noopener" href="'+amap(p.cn)+'">🗺 Mở Amap</a>'
+   +'<a class="lnk seal" target="_blank" rel="noopener" href="'+gimg(p.name+' '+p.cn)+'">🖼 Thêm ảnh</a></div>'
+   +'<div class="ip-cap">Chữ Hán để dán vào Amap / đưa tài xế xem:</div><div class="ip-cn">'+p.cn+'</div>'
+   +'<div class="ip-cap">'+p.note+'</div>';
+ el.innerHTML='<div class="ip-load">Đang tìm ảnh…</div>';
+ loadImgs(p.cn||p.name, el, {extra:p.name, fallback:'', links:box});
+}
+/* Lấy ảnh từ Wikipedia (zh → en → vi) + Wikimedia Commons */
+function loadImgs(q, el, opt){
+ var srcs=[
+  'https://zh.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*',
+  'https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(opt.extra||q)+'&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*'
+ ];
+ var got=[];
+ function fin(){
+  var h='';
+  if(got.length){ h='<div class="ip-grid">'+got.slice(0,4).map(function(u,i){
+      return '<img'+(i===0?' class="wide"':'')+' loading="lazy" src="'+u+'" alt="" onclick="openLB('+JSON.stringify(got).replace(/"/g,'&quot;')+','+i+')">';}).join('')+'</div>';}
+  else if(opt.fallback){ h=opt.fallback; }
+  el.innerHTML=h+(opt.links||'');
+ }
+ var pend=srcs.length, timedOut=false;
+ setTimeout(function(){if(pend>0){timedOut=true;pend=0;fin();}},6000);
+ srcs.forEach(function(u){
+  fetch(u).then(function(r){return r.json();}).then(function(j){
+   try{var pg=j.query.pages;for(var k in pg){if(pg[k].thumbnail&&pg[k].thumbnail.source&&got.indexOf(pg[k].thumbnail.source)<0)got.push(pg[k].thumbnail.source);}}catch(e){}
+  }).catch(function(){}).then(function(){ if(timedOut)return; if(--pend===0)fin();});});
+}
+function selectPlace(key,idx){
+ activePlace[key]=idx;
+ var c=document.querySelectorAll('.loc-card');
+ for(var i=0;i<c.length;i++)c[i].classList.remove('active');
+ var card=document.getElementById('lcard-'+key+'-'+idx);
+ if(card)card.classList.add('active');
+ var g=grp(key); if(!g)return;
+ var p=g.places[idx];
+ map.flyTo([p.lat,p.lng],14,{animate:true,duration:.55});
+ if(markerLayers[key][idx])markerLayers[key][idx].openPopup();
+ renderPlacePane(g); drawRoutes(key);
+}
+
+/* ───── tabs ───── */
+var tabDefs=[{id:'sec-map',label:'🗺 Bản đồ'},{id:'sec-todo',label:'⏰ Việc gấp'}]
+ .concat(clusters.map(function(c){return {id:'sec-'+c.key,label:c.badge+'. '+c.title};}))
+ .concat([{id:'sec-legs',label:'🔀 Chặng nối'},{id:'sec-hotels',label:'🏨 Khách sạn & Đi lại'},
+          {id:'sec-book',label:'🎫 Đặt vé'},{id:'sec-pack',label:'🧳 Hành lý & Mạng'},
+          {id:'sec-elastic',label:'↔ Điểm giãn'},{id:'sec-emg',label:'⚠ Khẩn cấp',cls:'emg'}]);
+function activateSection(id){
+ var s=document.querySelectorAll('main section');
+ for(var i=0;i<s.length;i++)s[i].classList.remove('active');
+ var b=document.querySelectorAll('nav.tabs button');
+ for(var j=0;j<b.length;j++)b[j].classList.toggle('active',b[j].getAttribute('data-id')===id);
+ var e=document.getElementById(id); if(e)e.classList.add('active');
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(id==='sec-map'){if(!mapReady)setTimeout(initMap,60);else setTimeout(function(){map.invalidateSize();},80);}
+}
+function goLeg(i){activateSection('sec-legs');setTimeout(function(){
+ var e=document.getElementById('leg-'+i); if(e){e.scrollIntoView({behavior:'smooth',block:'center'});
+ e.style.boxShadow='0 0 0 3px var(--gold)';setTimeout(function(){e.style.boxShadow='';},2000);}},240);}
+function toggleBk(i){document.getElementById('bk-'+i).classList.toggle('open');}
+
+function build(){
+ document.getElementById('topTabs').innerHTML=tabDefs.map(function(t){
+  return '<button data-id="'+t.id+'" class="'+(t.cls||'')+'" onclick="activateSection(\''+t.id+'\')">'+t.label+'</button>';}).join('');
+ var H='';
+ /* MAP */
+ H+='<section id="sec-map"><div class="map-group-tabs">'+mapGroups.map(function(g){
+   return '<button class="mgbtn" data-key="'+g.key+'" onclick="activateGroup(\''+g.key+'\')">'+g.label+'<small>'+g.cn+' · '+g.days+'</small></button>';}).join('')+'</div>'
+  +'<div class="legend"><b>Đường bộ thật:</b> <span class="mv walk">ĐI BỘ</span><span class="mv car">METRO/DIDI</span><span class="mv far">XE ĐƯỜNG DÀI</span>'
+  +'<span id="rstat" class="rstat">chờ</span><span>· 🏨 = khách sạn · số = điểm</span></div>'
+  +'<div id="fileWarn" style="display:none;padding:9px 12px;background:#FBEFEC;border-bottom:1px solid var(--line);font-size:11px;line-height:1.6;color:var(--seal-dark)">'
+  +'<b>Đang mở file trực tiếp từ máy.</b> Safari trên iPhone chặn tải dữ liệu ngoài khi mở kiểu này, nên <b>đường bộ và ảnh có thể không hiện</b>. '
+  +'Cách sửa dứt điểm: tải file này lên hosting của anh (thienminhgroup.net) rồi mở bằng đường dẫn https — lúc đó chạy đủ mọi thứ trên iPhone. '
+  +'Khoảng cách hiện ra vẫn dùng được, chỉ là số ước lượng.</div>'
+  +'<div class="map-body">'
+  +'<div class="imgcol">'
+  +'<div class="imgpane"><div class="ip-head"><div class="ipl">ẢNH &amp; THÔNG TIN KHÁCH SẠN</div>'
+  +'<div class="ipt" id="paneHotelT">—</div><div class="ipc" id="paneHotelC"></div></div>'
+  +'<div class="ip-body" id="paneHotel"></div></div>'
+  +'<div class="imgpane"><div class="ip-head"><div class="ipl">ẢNH &amp; ĐƯỜNG ĐI ĐIỂM THAM QUAN</div>'
+  +'<div class="ipt" id="panePlaceT">—</div><div class="ipc" id="panePlaceC"></div></div>'
+  +'<div class="ip-body" id="panePlace"></div></div>'
+  +'</div>'
+  +'<div id="leaflet-map"></div><div class="map-sidebar" id="mapSidebar"></div></div></section>';
+
+ /* TODO + VERDICT */
+ H+='<section id="sec-todo"><div class="sec-inner">'
+  +'<div class="cluster-head"><div class="badge" style="border-color:var(--seal);color:var(--seal)">⏰</div><h2>Việc gấp <span class="cns">倒计时</span></h2></div>'
+  +'<div class="part" style="margin-top:0"><div class="pnum">CÂU ANH HỎI</div><h3>Có thật cần đặt vé trước không?</h3>'
+  +'<p>Anh lo: đặt trước mà đi không kịp thì mất tiền. Tôi đã tra chính sách hoàn/đổi. Câu trả lời khác nhau cho tàu và máy bay.</p></div>'
+  +verdicts.map(function(v){
+    return '<div class="verdict"><div class="vh"><span class="vb '+v.k+'">'+v.badge+'</span><span class="vt">'+v.title+'</span></div>'
+     +v.body.map(function(b){return '<p>'+b+'</p>';}).join('')
+     +(v.fee?feeTables[v.fee]:'')+'</div>';}).join('')
+  +'<div class="subhead" style="margin-left:0;margin-right:0">Danh sách việc theo mốc ngày</div>'
+  +'<table class="cd-tbl"><tr><th style="width:30px"></th><th>Khi nào</th><th>Việc</th><th>Vì sao</th></tr>'
+  +countdown.map(function(c){return '<tr class="'+(c.pri==='1'?'p1':'')+'"><td><span class="pri p'+c.pri+'">'+c.pri+'</span></td>'
+   +'<td><b>'+c.when+'</b></td><td>'+c.task+'</td><td style="color:var(--ink-soft)">'+c.why+'</td></tr>';}).join('')
+  +'</table></div></section>';
+
+ /* CLUSTERS */
+ H+=clusters.map(function(c){
+  var dd=c.days.map(function(x){
+   return '<div class="day-card"><span class="dn">Ngày '+x.n+'</span><div class="dt">'+x.date+'</div>'
+    +'<div class="act">'+x.act+'</div><div class="meta">'+x.meta+'</div>'
+    +(x.warn?'<div class="warnbox">⚠ '+x.warn+'</div>':'')+'</div>';}).join('');
+  var lg=legs[c.nextLeg];
+  var mini=lg?('<div class="legmini" onclick="goLeg('+c.nextLeg+')"><div class="lm-t">CHẶNG NỐI TIẾP THEO</div>'
+    +'<div class="lm-r">'+lg.from+' → '+lg.to+'</div>'
+    +'<div class="lm-m">'+lg.mode+' · '+lg.km+' · '+lg.time+'<br>'+lg.cnfrom+' → '+lg.cnto+'</div>'
+    +'<div class="lm-go">Bấm để xem cách đặt và phương án dự phòng →</div></div>'):'';
+  return '<section id="sec-'+c.key+'"><div class="sec-inner">'
+   +'<div class="cluster-head"><div class="badge">'+c.badge+'</div><h2>'+c.title+' <span class="cns">'+c.cn+'</span><span class="nightbadge">🏨 '+c.nights+'</span></h2></div>'
+   +dd+mini+'</div></section>';}).join('');
+
+ /* LEGS */
+ H+='<section id="sec-legs"><div class="sec-inner">'
+  +'<div class="cluster-head"><div class="badge" style="border-color:var(--gold);color:var(--gold)">🔀</div><h2>Chặng nối <span class="cns">交通接驳</span></h2></div>'
+  +legs.map(function(l,i){
+   return '<div class="leg-card '+l.status+'" id="leg-'+i+'">'
+    +'<div class="leg-head">'+l.from+' → '+l.to+'</div><div class="leg-cn">'+l.cnfrom+' → '+l.cnto+'</div>'
+    +'<div class="leg-chips"><span class="chip mode">'+l.mode+'</span><span class="chip">'+l.km+'</span><span class="chip">'+l.time+'</span>'
+    +(l.status==='done'?'<span class="chip" style="background:#25603B;color:#fff">ĐÃ ĐẶT</span>':'')
+    +(l.status==='urgent'?'<span class="chip" style="background:var(--seal);color:#fff">CHƯA ĐẶT</span>':'')
+    +(l.status==='todo'?'<span class="chip" style="background:var(--gold);color:#fff">CẦN ĐẶT</span>':'')+'</div>'
+    +'<div class="leg-row"><b class="lbl">Chi tiết</b>'+l.detail+'</div>'
+    +'<div class="leg-row"><b class="lbl">Cách đặt</b>'+l.book+'</div>'
+    +(l.alt!=='—'?'<div class="leg-row"><b class="lbl">Nếu hết vé / phương án 2</b>'+l.alt+'</div>':'')+'</div>';}).join('')
+  +'</div></section>';
+
+ /* HOTELS */
+ H+='<section id="sec-hotels">'
+  +'<div class="part"><div class="pnum">PHẦN 1</div><h3>Khách sạn 酒店</h3><p>10 cụm ngủ · mỗi cụm 1 lựa chọn chính + 2 dự phòng · tất cả vùng lõi.</p></div>'
+  +'<div style="padding:0 12px 10px;font-size:11.5px;line-height:1.6;color:var(--ink-soft)"><b>Nhà 5 người phải đặt 2 phòng.</b> Điểm lấy từ Google Places — nơi ít đánh giá tôi đã ghi rõ. Bấm nút Trip.com để xem ảnh và điểm mới nhất trước khi trả tiền.</div>';
+ mapGroups.forEach(function(g){
+  H+='<div class="subhead">'+g.label+' <span style="color:var(--gold);font-family:\'Noto Serif SC\';font-size:13px">'+g.cn+'</span> <span style="font-size:11px;font-weight:400;color:var(--ink-soft)">· '+g.days+'</span></div>';
+  g.hotels.forEach(function(x,i){
+   H+='<div class="hbox'+(x.pick?' pick':'')+'">'
+    +'<span class="hb-tag'+(x.pick?'':' alt')+'">'+(x.pick?'⭐ LỰA CHỌN CHÍNH':'DỰ PHÒNG '+i)+'</span>'
+    +'<div class="hb-name">'+esc(x.name)+'</div><div class="hb-cn">'+x.cn+'</div>'
+    +'<div class="hb-meta"><span><b>'+x.rating+'</b></span></div>'
+    +'<div class="hb-note">'+x.note+'</div>'+(x.warn?'<div class="hb-warn">⚠ '+x.warn+'</div>':'')
+    +'<div class="linkrow"><a class="lnk seal" href="tel:'+x.tel.replace(/[^0-9+]/g,'')+'">📞 '+x.tel+'</a>'
+    +'<a class="lnk" target="_blank" rel="noopener" href="'+gmapPhotos(x.name+' '+x.cn)+'">🖼 Ảnh Maps</a>'
+    +'<a class="lnk gold" target="_blank" rel="noopener" href="'+tripSearch(x.name)+'">🏨 Trip.com</a></div></div>';});});
+ H+='<div class="part"><div class="pnum">PHẦN 2</div><h3>Đi lại bằng Alipay · WeChat · Trip 公共交通</h3><p>Anh đã có cả ba app. Đây là cách dùng tới tận cùng.</p></div>'
+  +'<div style="padding:0 12px">'+transit.map(function(t){
+   return '<div class="gcard"><h4>'+t.icon+' '+t.title+'</h4><p>'+t.body+'</p>'+(t.tip?'<div class="gtip">💡 '+t.tip+'</div>':'')+'</div>';}).join('')+'</div></section>';
+
+ /* BOOK */
+ H+='<section id="sec-book">'
+  +'<div class="part"><div class="pnum">CẦM TAY CHỈ VIỆC</div><h3>Đặt vé 订票指南</h3><p>Bấm từng mục để mở.</p></div>'
+  +booking.map(function(b,i){
+   return '<div class="bk-card" id="bk-'+i+'"><div class="bk-h" onclick="toggleBk('+i+')">'
+    +'<span class="bi">'+b.icon+'</span><span class="bt">'+b.title+'</span><span class="bx">+</span></div>'
+    +'<div class="bk-body"><div class="bk-intro">'+b.intro+'</div>'
+    +'<ol class="steps">'+b.steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>'
+    +(b.warn?'<div class="warnbox" style="margin:0 12px 10px">⚠ '+b.warn+'</div>':'')+'</div></div>';}).join('')
+  +'</section>';
+
+ /* PACK */
+ H+='<section id="sec-pack">'
+  +'<div class="part"><div class="pnum">PHẦN 1</div><h3>Hành lý 行李</h3><p>Máy ảnh, laptop, sạc dự phòng và drone DJI Mini 4 Pro.</p></div>'
+  +'<div class="subhead">Mang được — nhưng phải để đúng chỗ</div><div style="padding:0 12px 6px">'
+  +'<table class="yn-tbl"><tr><th>Món</th><th>Để đâu</th><th>Lưu ý</th></tr>'
+  +packYes.map(function(p){return '<tr><td><b>'+p.item+'</b></td><td><b style="color:var(--seal)">'+p.rule+'</b></td><td>'+p.note+'</td></tr>';}).join('')+'</table></div>'
+  +'<div class="subhead">Không nên mang</div><div style="padding:0 12px">'
+  +packNo.map(function(p){return '<div class="no-card"><h4>'+p.item+'</h4><span class="nl">Lý do</span><p>'+p.why+'</p>'
+   +'<span class="nl">Làm thế nào</span><p>'+p.fix+'</p>'
+   +'<p style="margin-top:6px"><span class="acc '+(p.acc.indexOf('chắc')===0?'c':(p.acc.indexOf('khá')===0?'k':'d'))+'">'+p.acc.toUpperCase()+'</span></p></div>';}).join('')+'</div>'
+  +'<div class="subhead">Mang hàng về Việt Nam</div><div style="padding:0 12px 6px"><div class="gcard"><ul style="padding-left:17px">'
+  +packBack.map(function(s){return '<li style="font-size:11.5px;line-height:1.65;margin-bottom:7px">'+s+'</li>';}).join('')+'</ul></div></div>'
+  +'<div class="part"><div class="pnum">PHẦN 2</div><h3>Không mất liên lạc 网络</h3><p>Chọn đúng SIM quan trọng hơn tìm cách lách.</p></div>'
+  +'<div style="padding:0 12px"><table class="yn-tbl"><tr><th>Cách</th><th>Hoạt động thế nào</th><th>Ghi chú</th></tr>'
+  +network.map(function(n){return '<tr><td>'+(n.rank.indexOf('⭐')===0?'<b style="color:var(--seal)">'+n.rank+'</b><br>':'<span style="font-size:10px;color:var(--ink-soft)">'+n.rank+'</span><br>')+'<b>'+n.name+'</b></td><td>'+n.how+'</td><td>'+n.note+'</td></tr>';}).join('')+'</table></div>'
+  +'<div class="subhead">App phải cài TRƯỚC khi bay</div><div style="padding:0 12px 6px">'
+  +'<table class="yn-tbl"><tr><th>App</th><th>Dùng để</th><th>Trạng thái</th></tr>'
+  +apps.map(function(a){return '<tr><td><b>'+a.name+'</b></td><td>'+a.use+'</td><td>'+(a.have.indexOf('CẦN')===0?'<b style="color:var(--seal)">'+a.have+'</b>':a.have)+'</td></tr>';}).join('')+'</table>'
+  +'<div class="warnbox" style="margin-top:12px">Trong Trung Quốc <b>không tải được</b> VPN và một số app. Cài xong hết trước ngày 30/7.</div></div></section>';
+
+ /* ELASTIC */
+ H+='<section id="sec-elastic"><div class="sec-inner">'
+  +'<div class="cluster-head"><div class="badge" style="border-color:var(--gold);color:var(--gold)">↔</div><h2>Điểm giãn <span class="cns">可延长</span></h2></div>'
+  +'<div class="okbox" style="margin:0 0 14px"><b>Visa lưu trú 30 ngày.</b> Nhập cảnh 31/7 → được ở tới khoảng <b>29/8</b>. Lịch 16 ngày kết thúc 15/8, còn dư 2 tuần. Dưới đây là chỗ nên giãn trước.</div>'
+  +'<table class="el-tbl"><tr><th>Chỗ giãn</th><th>Thêm</th><th>Được gì</th><th>Tốn gì</th></tr>'
+  +elastic.map(function(e){return '<tr><td><b>'+e.where+'</b></td><td>'+e.add+'</td><td>'+e.get+'</td><td style="color:var(--ink-soft)">'+e.cost+'</td></tr>';}).join('')+'</table>'
+  +'<div class="okbox" style="margin-top:14px"><b>Tin tốt cho việc giãn:</b> vé tàu đổi sang chuyến <b>cùng ngày miễn phí</b>, hoàn trước 8 ngày <b>miễn phí</b>. '
+  +'Nên anh vẫn đặt trước rồi giãn sau vẫn được, miễn là xử lý sớm hơn 8 ngày.</div>'
+  +'<div class="warnbox" style="margin-top:10px">Nếu dời ngày Bắc Kinh thì mốc đặt vé Tử Cấm Thành dời theo (trước đúng 7 ngày), và <b>tuyệt đối tránh Thứ Hai</b>.</div>'
+  +'</div></section>';
+
+ /* EMG */
+ H+='<section id="sec-emg"><div class="sec-inner">'
+  +'<div class="cluster-head"><div class="badge" style="border-color:var(--seal);color:var(--seal)">!</div><h2>Khẩn cấp <span class="cns">紧急情况</span></h2></div>'
+  +'<div class="emg-box"><h3>Số khẩn cấp Trung Quốc</h3>'
+  +'<div class="emg-row"><span>🚔 Cảnh sát</span><a href="tel:110">110</a></div>'
+  +'<div class="emg-row"><span>🚑 Cấp cứu y tế</span><a href="tel:120">120</a></div>'
+  +'<div class="emg-row"><span>🚒 Cứu hỏa</span><a href="tel:119">119</a></div>'
+  +'<div class="emg-row"><span>📞 Hỏi đường</span><a href="tel:114">114</a></div></div>'
+  +'<h3 class="sub">Đại sứ quán / Lãnh sự quán Việt Nam</h3>'
+  +'<div class="embassy-card"><div class="ename">ĐSQ Việt Nam — Bắc Kinh</div><div class="eaddr">Số 32 đường Guanghua, Chaoyang · dùng cho ngày 12–15/8</div><a href="tel:+861065321155">+86 10 6532 1155</a></div>'
+  +'<div class="embassy-card"><div class="ename">TLSQ Việt Nam — Quảng Châu</div><div class="eaddr">Tầng 2, Garden Tower, 368 Huanshi Dong Rd · dùng cho ngày 1–2/8</div><a href="tel:+862083305911">+86 20 8330 5911</a></div>'
+  +'<div class="embassy-card"><div class="ename">TLSQ Việt Nam — Thượng Hải</div><div class="eaddr">Tầng 3, 900 Đại lộ Pudong · dùng cho ngày 4–10/8</div><a href="tel:+862168555871">+86 21 6855 5871</a></div>'
+  +'<div class="warnbox">Số và địa chỉ cơ quan đại diện có thể đã thay đổi — <b>tôi không chắc còn đúng 100%</b>. Kiểm lại trên trang Bộ Ngoại giao trước khi bay.</div>'
+  +'<h3 class="sub">Nếu cả nhà bị lạc nhau</h3>'
+  +'<div class="warnbox" style="margin-bottom:10px"><b>Đã sửa so với bản cũ:</b> bản cũ ghi chia sẻ vị trí bằng Google Maps hoặc Zalo. Ở Trung Quốc Google bị chặn. <b>Phải dùng WeChat.</b></div>'
+  +'<ol class="protocol">'+lostProtocol.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>'
+  +'<h3 class="sub">Câu tiếng Trung cần dùng</h3>'
+  +phrases.map(function(p){return '<div class="phrase-card"><div class="vi">'+p[0]+'</div><div class="zh">'+p[1]+'</div><div class="py">'+p[2]+'</div></div>';}).join('')
+  +'<h3 class="sub">Thẻ thông tin — in 5 bản</h3>'
+  +'<p class="note">Bản in giấy có mẫu cắt rời sẵn. Cập nhật dòng khách sạn mỗi khi đổi thành phố.</p>'
+  +'<div class="card-tpl">Họ tên: <span class="fill">&nbsp;</span><br>Là con/cháu của: <span class="fill">&nbsp;</span><br>SĐT cha/mẹ: <span class="fill">&nbsp;</span><br>Khách sạn đang ở (chữ Hán): <span class="fill">&nbsp;</span><br>我叫____，和家人从越南来旅行，走丢了。请联系：<span class="fill">&nbsp;</span></div>'
+  +'<h3 class="sub">Tên địa danh bằng tiếng Trung</h3>'
+  +'<table class="cn-tbl"><tr><th>Tên Việt</th><th>Chữ Hán</th><th>Pinyin</th></tr>'
+  +cityNames.map(function(c){return '<tr><td>'+c[0]+'</td><td style="user-select:all">'+c[1]+'</td><td>'+c[2]+'</td></tr>';}).join('')+'</table>'
+  +'</div></section>';
+
+ document.getElementById('mainContent').innerHTML=H;
+ activateSection('sec-map');
+ if(location.protocol==='file:'){var fw=document.getElementById('fileWarn');if(fw)fw.style.display='block';}
+}
+var lbUrls=[],lbIdx=0;
+function openLB(u,i){lbUrls=u;lbIdx=i;document.getElementById('lbImg').src=u[i];document.getElementById('lightbox').classList.add('open');}
+function closeLB(e){if(!e||e.target===document.getElementById('lightbox')||e.target.classList.contains('lb-close'))document.getElementById('lightbox').classList.remove('open');}
+function lbNav(d,e){if(e)e.stopPropagation();lbIdx=(lbIdx+d+lbUrls.length)%lbUrls.length;document.getElementById('lbImg').src=lbUrls[lbIdx];}
+window.addEventListener('orientationchange',function(){if(mapReady)setTimeout(function(){map.invalidateSize();},350);});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){build();setTimeout(initMap,180);});
+else{build();setTimeout(initMap,180);}
+</script>
+</body></html>
